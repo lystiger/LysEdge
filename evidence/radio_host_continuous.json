@@ -1,14 +1,22 @@
 {
   "poll_hz": 1.0,
-  "total_samples": 35,
-  "utc_start": "2026-11-24T14:16:18.224013+00:00",
-  "utc_end": "2026-11-24T14:17:45.464357+00:00",
+  "total_samples": 85,
+  "utc_start": "2026-11-24T14:46:02.613815+00:00",
+  "utc_end": "2026-11-24T14:47:26.376870+00:00",
   "zero_host_disruptions": true,
   "disruption_count": 0,
-  "beacon_observed": false,
-  "beacon": null,
+  "beacon_observed": true,
+  "beacon": {
+    "captured_utc": "2026-11-24T14:47:22.798244+00:00",
+    "method": "nmcli_driver_triggered_scan_plus_iw_scan_dump_no_disconnect",
+    "ssid": "LysEdge-S3-Bench",
+    "bssid": "10:20:ba:44:a0:ed",
+    "freq_mhz": 2437,
+    "channel": 6,
+    "rssi_dbm": -41.0
+  },
   "baseline": {
-    "utc": "2026-11-24T14:16:18.224013+00:00",
+    "utc": "2026-11-24T14:46:02.613815+00:00",
     "wlp2s0_state": "connected",
     "wlp2s0_conn_sha256_16": "1fd9589802818433",
     "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
@@ -16,245 +24,595 @@
   },
   "samples": [
     {
-      "utc": "2026-11-24T14:16:18.224013+00:00",
+      "utc": "2026-11-24T14:46:02.613815+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:19.244088+00:00",
+      "utc": "2026-11-24T14:46:03.633385+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:20.264903+00:00",
+      "utc": "2026-11-24T14:46:04.633043+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:21.282803+00:00",
+      "utc": "2026-11-24T14:46:05.633109+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:26.459003+00:00",
+      "utc": "2026-11-24T14:46:06.633617+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:27.479951+00:00",
+      "utc": "2026-11-24T14:46:07.634066+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:28.498955+00:00",
+      "utc": "2026-11-24T14:46:08.633347+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:34.445600+00:00",
+      "utc": "2026-11-24T14:46:09.633597+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:35.465488+00:00",
+      "utc": "2026-11-24T14:46:10.633049+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:36.483730+00:00",
+      "utc": "2026-11-24T14:46:11.633068+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:42.461387+00:00",
+      "utc": "2026-11-24T14:46:12.633051+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:43.480262+00:00",
+      "utc": "2026-11-24T14:46:13.633157+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:44.499366+00:00",
+      "utc": "2026-11-24T14:46:14.633074+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:50.450572+00:00",
+      "utc": "2026-11-24T14:46:15.633101+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:51.469983+00:00",
+      "utc": "2026-11-24T14:46:16.633503+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:52.488553+00:00",
+      "utc": "2026-11-24T14:46:17.633106+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:58.460933+00:00",
+      "utc": "2026-11-24T14:46:18.633282+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:16:59.479548+00:00",
+      "utc": "2026-11-24T14:46:19.633094+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:00.499049+00:00",
+      "utc": "2026-11-24T14:46:20.633019+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:06.459073+00:00",
+      "utc": "2026-11-24T14:46:21.633329+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:07.478727+00:00",
+      "utc": "2026-11-24T14:46:22.633092+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:08.497603+00:00",
+      "utc": "2026-11-24T14:46:23.633080+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:14.464400+00:00",
+      "utc": "2026-11-24T14:46:24.633180+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:15.488218+00:00",
+      "utc": "2026-11-24T14:46:25.633401+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:16.505974+00:00",
+      "utc": "2026-11-24T14:46:26.633414+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:22.467797+00:00",
+      "utc": "2026-11-24T14:46:27.633077+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:23.487076+00:00",
+      "utc": "2026-11-24T14:46:28.633560+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:24.506570+00:00",
+      "utc": "2026-11-24T14:46:29.633061+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:30.467003+00:00",
+      "utc": "2026-11-24T14:46:30.633064+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:31.486209+00:00",
+      "utc": "2026-11-24T14:46:31.633138+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:32.505037+00:00",
+      "utc": "2026-11-24T14:46:32.633109+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:38.482792+00:00",
+      "utc": "2026-11-24T14:46:33.633667+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:39.502244+00:00",
+      "utc": "2026-11-24T14:46:34.633074+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:40.521220+00:00",
+      "utc": "2026-11-24T14:46:35.633076+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
       "bluetooth_soft_blocked": true
     },
     {
-      "utc": "2026-11-24T14:17:45.464357+00:00",
+      "utc": "2026-11-24T14:46:36.634065+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:37.633628+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:38.633825+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:39.634195+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:40.633097+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:41.633088+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:42.634537+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:43.634472+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:44.633250+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:45.633832+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:46.633125+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:47.633115+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:48.633295+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:49.633190+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:50.634160+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:51.633067+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:52.633814+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:53.633562+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:54.633301+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:55.634068+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:56.633092+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:57.633641+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:58.633339+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:46:59.633976+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:00.633363+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:01.633289+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:02.633788+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:03.633763+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:04.633828+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:05.633599+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:06.633739+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:07.633085+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:08.633756+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:09.633754+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:10.633335+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:11.633766+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:12.633788+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:13.633144+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:14.634090+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:15.634148+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:16.633107+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:17.633786+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:18.633072+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:19.633061+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:20.633155+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:21.633092+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:22.633129+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:23.633490+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:24.633119+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:25.633073+00:00",
+      "wlp2s0_state": "connected",
+      "wlp2s0_conn_sha256_16": "1fd9589802818433",
+      "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+      "bluetooth_soft_blocked": true
+    },
+    {
+      "utc": "2026-11-24T14:47:26.376870+00:00",
       "wlp2s0_state": "connected",
       "wlp2s0_conn_sha256_16": "1fd9589802818433",
       "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",

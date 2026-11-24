@@ -21,7 +21,7 @@
       "pass": true,
       "errors": [],
       "detail": {
-        "phase1_2_bench_all.jsonl": 49,
+        "phase1_2_bench_all.jsonl": 48,
         "phase2_sustained_120s.jsonl": 246,
         "phase3_espdl.jsonl": 6,
         "phase3_tflm_espnn.jsonl": 10,

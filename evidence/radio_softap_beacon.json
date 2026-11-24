@@ -1,9 +1,9 @@
 {
-  "captured_utc": "2026-11-24T14:05:54.544955+00:00",
+  "captured_utc": "2026-11-24T14:47:22.798244+00:00",
   "method": "nmcli_driver_triggered_scan_plus_iw_scan_dump_no_disconnect",
   "ssid": "LysEdge-S3-Bench",
   "bssid": "10:20:ba:44:a0:ed",
   "freq_mhz": 2437,
   "channel": 6,
-  "rssi_dbm": -35.0
+  "rssi_dbm": -41.0
 }

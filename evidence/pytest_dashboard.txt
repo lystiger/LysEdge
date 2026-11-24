@@ -1,5 +1,5 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/lystiger/.venv/bin/python3
+platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/lystiger/.venv/bin/python
 cachedir: .pytest_cache
 rootdir: /home/lystiger/Projects/products/LysEdge
 plugins: anyio-4.16.0

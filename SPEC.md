@@ -1,6 +1,6 @@
 # LysEdge — ESP32-S3 Hardware and AI Benchmark Specification
 
-**Status:** Drafted from agreed Grill Round 1 (`brief.md` P1–P8, `decisions.md` ADR-001–ADR-007) — Approved by Lystiger (`2026-11-24`; ADR-007 post-TEST Round 1 amendment approved `2026-11-24 19:23`)  
+**Status:** Drafted from agreed Grill Round 1 (`brief.md` P1–P8, `decisions.md` ADR-001–ADR-008) — Approved by Lystiger (`2026-11-24`; ADR-007 & ADR-008 post-TEST amendments approved `2026-11-24`)  
 **Target repository:** `~/Projects/products/LysEdge` (branch `feat/lysedge-v1` from `main`)  
 **PRETEST/TEST records:** `~/Projects/agent-stack/LysStack/projects/lysedge/`  
 **Holdouts (outside DEV tree):** `~/Work/holdouts/lysedge/`
@@ -38,7 +38,7 @@ Unlock and scientifically benchmark an ESP32-S3 v0.2 board currently misconfigur
 | Sector-level protected flash guard | Pre-flight computes exact 4 KB sector write intervals for every binary (`[offset, align4k(offset + len))`) and aborts if ANY byte overlaps protected `nvs` `[0x9000, 0xe000)` or `otadata` `[0xe000, 0x10000)` |
 | Zero eFuse writes | Static check bans `espefuse.*burn` / `esp_efuse_write` across repo; pre/post `espefuse summary` diff confirms zero changes |
 | GPIO33–37 forbidden | Firmware defines `LYSEDGE_FORBIDDEN_GPIO_MASK` (`(1ULL<<33)\|(1ULL<<34)\|(1ULL<<35)\|(1ULL<<36)\|(1ULL<<37)`) + static scan verifies no GPIO/peripheral pin config touches 33–37 |
-| NVS calibration preservation | Immediate post-flash sector protection (`write-flash` never touches `[0x9000, 0xe000)`); runtime Wi-Fi may legitimately write operational NVS keys after boot while `phy` calibration keys (`cal_mac`, `cal_version`, `cal_data`) remain preserved |
+| NVS calibration preservation | Sector preflight guarantees `write-flash` never touches `[0x9000, 0xe000)` (`nvs_post_flash == nvs_post_runtime` byte-identical); `phy/cal_mac`, `phy/cal_version (711)`, and all 3 NVS namespaces match `nvs_orig_0x9000.bin` byte-for-byte; ESP-IDF `v5.5.3` one-time runtime refresh of `phy/cal_data` is accepted per ADR-008 with `nvs_orig_0x9000.bin` untouched in the Phase 0 backup vault |
 | Rollback byte-exact | `esptool write-flash --flash-mode keep --flash-freq keep --flash-size keep 0x0 <backup.bin>` followed by `verify-flash --flash-mode keep --flash-freq keep --flash-size keep` |
 
 ---
@@ -133,7 +133,7 @@ All timings use `esp_timer_get_time()` (1 us resolution) or Xtensa `CCOUNT` (`es
 | ID | Criterion | Verification Proof |
 |---|---|---|
 | **AC-01** | Phase 0 full 16 MB flash backup exists read-only (`0444`), exact size `16,777,216` B, SHA-256 & MD5 verified, original partition table, bootloader, NVS, otadata, and app0 slices byte-matched against backup, and Phase 0 probe/metadata retained (`audit_metadata_2026-11-24.json` per ADR-007). | Checksum verify + byte-matched slice audit + Phase 0 metadata |
-| **AC-02** | Zero eFuse modifications (`espefuse summary` post-project matches Phase 0 pre-project security/calibration/VDD eFuses), sector-level preflight protects `[0x9000, 0x10000)`, enforces partition bounds (`app0 <= 4 MiB`), validates MAC `10:20:ba:44:a0:ec` before EVERY flash/rollback write, retains post-flash and post-runtime NVS calibration readback proof (`evidence/nvs_cal_preservation.json`), and zero GPIO33–37 or unverified display GPIO usage exists in source. | Post-flash `espefuse` diff + NVS binary readbacks + preflight synthetic tests + static source audit |
+| **AC-02** | Zero eFuse modifications (`espefuse summary` post-project matches Phase 0 pre-project security/calibration/VDD eFuses), sector-level preflight protects `[0x9000, 0x10000)`, enforces partition bounds (`app0 <= 4 MiB`), validates MAC `10:20:ba:44:a0:ec` before EVERY flash/rollback write, retains post-flash and post-runtime NVS readback proof (`evidence/nvs_cal_preservation.json`: `nvs_post_flash == nvs_post_runtime`, `phy/cal_mac` & `phy/cal_version` byte-identical to `nvs_orig`, `phy/cal_data` one-time IDF v5.5.3 refresh disclosed per ADR-008), and zero GPIO33–37 or unverified display GPIO usage exists in source. | Post-flash `espefuse` diff + NVS binary readbacks + preflight synthetic tests + static source audit |
 | **AC-03** | ESP-IDF `v5.5.3` firmware builds cleanly in Docker for `esp32s3` with `16MB QIO 80MHz` flash, `8MB OPI PSRAM 80MHz` (no lower-clock fallback), `240MHz` CPU, `USB-Serial/JTAG`, and boots cleanly on `/dev/ttyACM0`. | Build log + live `hw_info` JSON frame |
 | **AC-04** | Runtime hardware discovery distinguishes architectural 512 KB SRAM from runtime allocatable internal heap, confirms 16 MB flash + 8 MB PSRAM initialized, and passes multi-pattern PSRAM integrity testing across a `>= 4 MB` contiguous buffer AND `>= 7 MB` total unique external PSRAM bytes with explicit cache sync (`0` errors, `0` leaked PSRAM bytes). | Live `hw_info` + `psram_test` JSON |
 | **AC-05** | Authentic EEMBC CoreMark runs on physical ESP32-S3 for both 1-core and 2-core configurations (`>= 10.0 s` strictly inside the timed loop each) with valid per-context CRCs and barrier-synchronized dual-core aggregate throughput. | Raw benchmark JSON + host elapsed cross-check |

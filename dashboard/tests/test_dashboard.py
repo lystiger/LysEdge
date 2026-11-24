@@ -147,12 +147,18 @@ def test_uint32_seq_wrap_and_live_archive_isolation(tmp_path: Path):
     assert db.ingest_record(r_live, source="live", now=100.0)["seq_gap"] is False
     assert db.ingest_record(r_live2, source="live", now=101.0)["seq_gap"] is False
 
-    # Import an archive telemetry frame with completely different temp_c=88.8 while live session is ONLINE!
-    r_arch = sample_records(boot_id="2222222222222222", run_id="arch1")[1]
-    r_arch["data"]["temp_c"] = 88.8
-    db.ingest_record(r_arch, source="import", now=102.0)
+    # Import an archive telemetry frame with DIFFERENT run_id AND another with the SAME boot_id+run_id!
+    r_arch_diff = sample_records(boot_id="2222222222222222", run_id="arch1")[1]
+    r_arch_diff["data"]["temp_c"] = 88.8
+    db.ingest_record(r_arch_diff, source="import", now=102.0)
 
-    # Under ONLINE & STALE, hero telemetry MUST stay from LIVE source (41.5), NEVER archive (88.8)!
+    r_arch_same = sample_records(boot_id="1111111111111111", run_id="live1")[1]
+    r_arch_same["seq"] = 1
+    r_arch_same["ts_ms"] = 2500
+    r_arch_same["data"]["temp_c"] = 99.9
+    db.ingest_jsonl_bytes(make_frame(r_arch_same), source="import")
+
+    # Under ONLINE & STALE, hero telemetry MUST stay from per-frame LIVE source (41.5), NEVER archive (88.8 or 99.9)!
     st_on = db.get_state(serial_connected=True, now=104.0)
     assert st_on["live_status"] == "ONLINE"
     assert st_on["telemetry_source"] == "live"
@@ -166,9 +172,25 @@ def test_uint32_seq_wrap_and_live_archive_isolation(tmp_path: Path):
     st_off = db.get_state(serial_connected=True, now=120.0)
     assert st_off["live_status"] == "OFFLINE"
     assert st_off["telemetry_source"] == "archive"
-    assert st_off["telemetry"]["temp_c"] == 88.8
+    assert st_off["telemetry"]["temp_c"] == 99.9
 
     assert db.get_state(serial_connected=False, now=102.0)["live_status"] == "OFFLINE"
+
+    # Reverse order: archive exists first for boot/run, then live frame arrives for same boot/run
+    db2 = LysEdgeDB(tmp_path / "live_rev.db")
+    r_imp = sample_records(boot_id="3333333333333333", run_id="shared")[1]
+    r_imp["seq"] = 1
+    r_imp["data"]["temp_c"] = 77.7
+    db2.ingest_record(r_imp, source="import", now=200.0)
+    r_live_after = sample_records(boot_id="3333333333333333", run_id="shared")[1]
+    r_live_after["seq"] = 2
+    r_live_after["data"]["temp_c"] = 42.2
+    db2.ingest_record(r_live_after, source="live", now=201.0)
+    st_rev = db2.get_state(serial_connected=True, now=202.0)
+    assert st_rev["live_status"] == "ONLINE"
+    assert st_rev["telemetry_source"] == "live"
+    assert st_rev["telemetry"]["temp_c"] == 42.2
+    db2.close()
     db.close()
 
 

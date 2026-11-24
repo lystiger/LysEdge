@@ -126,6 +126,7 @@ class LysEdgeDB:
                 type TEXT NOT NULL,
                 profile TEXT NOT NULL,
                 classification TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'import',
                 data_json TEXT NOT NULL,
                 frame_sha256 TEXT NOT NULL,
                 received_at REAL NOT NULL,
@@ -146,6 +147,12 @@ class LysEdgeDB:
             );
             INSERT OR IGNORE INTO ingest_diagnostics (id) VALUES (1);
             """
+        )
+        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(frames)").fetchall()}
+        if "source" not in cols:
+            self._conn.execute("ALTER TABLE frames ADD COLUMN source TEXT NOT NULL DEFAULT 'import'")
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_frames_type_source ON frames(type, source, id DESC)"
         )
         self._conn.commit()
 
@@ -180,9 +187,9 @@ class LysEdgeDB:
             )
             try:
                 cur.execute(
-                    "INSERT INTO frames (run_key, boot_id, run_id, seq, ts_ms, type, profile, classification, data_json, frame_sha256, received_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (run_key, boot_id, run_id, seq, ts_ms, ftype, profile, classification, data_json, frame_sha, ts_now),
+                    "INSERT INTO frames (run_key, boot_id, run_id, seq, ts_ms, type, profile, classification, source, data_json, frame_sha256, received_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (run_key, boot_id, run_id, seq, ts_ms, ftype, profile, classification, source, data_json, frame_sha, ts_now),
                 )
             except sqlite3.IntegrityError:
                 cur.execute("UPDATE ingest_diagnostics SET duplicate_total = duplicate_total + 1 WHERE id = 1")
@@ -345,22 +352,22 @@ class LysEdgeDB:
             else:
                 live_status = "OFFLINE"
 
-            # Isolate LIVE telemetry from archived/imported runs so an imported file
-            # can NEVER overwrite hero telemetry under an ONLINE or STALE LED.
+            # Isolate LIVE telemetry using per-frame source provenance (never runs.source)
+            # so even a same-run archive import can NEVER replace hero telemetry under ONLINE/STALE.
             if live_status in ("ONLINE", "STALE"):
                 latest_telem = self._conn.execute(
-                    "SELECT f.data_json, f.ts_ms, f.received_at, f.run_key, r.source "
-                    "FROM frames f JOIN runs r ON f.run_key = r.run_key "
-                    "WHERE f.type = 'telemetry' AND r.source = 'live' "
-                    "ORDER BY f.id DESC LIMIT 1"
+                    "SELECT data_json, ts_ms, received_at, run_key, source "
+                    "FROM frames "
+                    "WHERE type = 'telemetry' AND source = 'live' "
+                    "ORDER BY id DESC LIMIT 1"
                 ).fetchone()
                 telem_source = "live" if latest_telem else "none"
             else:
                 latest_telem = self._conn.execute(
-                    "SELECT f.data_json, f.ts_ms, f.received_at, f.run_key, r.source "
-                    "FROM frames f JOIN runs r ON f.run_key = r.run_key "
-                    "WHERE f.type = 'telemetry' "
-                    "ORDER BY f.id DESC LIMIT 1"
+                    "SELECT data_json, ts_ms, received_at, run_key, source "
+                    "FROM frames "
+                    "WHERE type = 'telemetry' "
+                    "ORDER BY id DESC LIMIT 1"
                 ).fetchone()
                 if not latest_telem:
                     telem_source = "none"
