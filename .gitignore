@@ -1,0 +1,27 @@
+# ESP-IDF build outputs
+.idf_cache/
+build/
+build_*/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+sdkconfig.local
+
+# Raw flash backups & secrets (backups live in ~/Backups/lysedge/)
+*.bin
+*.elf
+*.map
+*.env
+.env
+wifi_secrets.h
+
+# Python & Dashboard runtime state
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+dashboard/data/*.db
+dashboard/data/*.db-wal
+dashboard/data/*.db-shm
+evidence/ui/*.tmp.png
