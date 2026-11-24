@@ -211,8 +211,8 @@ Every statistical summary below retains its full raw `"samples"` array in `resul
 
 ## 6. Phase 4 — Host Dashboard, Security, Fault & Visual Verification
 
-- **Per-frame live/archive provenance (`dashboard/db.py`):** The `frames` table stores `source TEXT NOT NULL DEFAULT 'import'` per frame, and `get_state()` filters live telemetry strictly on `frames.source = 'live'`, isolating both different-run AND same-run imports (in either arrival order) from hero telemetry under `ONLINE`/`STALE`.
-- **Unit, protocol-fault, security, live/archive isolation, HTTP 413, and XSS tests (`evidence/pytest_dashboard.txt`):** `5/5 PASSED` (`test_crc_and_fault_corpus`, `test_malformed_types_unterminated_and_gap_integrity`, `test_uint32_seq_wrap_and_live_archive_isolation`, `test_idempotent_reimport_security_and_413`, `test_frontend_xss_escaping`).
+- **Per-frame live/archive provenance (`dashboard/db.py`):** The `frames` table stores `source TEXT NOT NULL DEFAULT 'import'` per frame (with automatic backward-compatible schema migration on legacy DBs), `get_state()` filters live telemetry strictly on `frames.source = 'live'` ordered by `received_at DESC, id DESC`, and duplicate live reception of a previously imported frame preserves deduplication while promoting `frames.source = 'live'` and updating `received_at` / `last_live_at` (whereas re-importing an already-live frame preserves live provenance).
+- **Unit, protocol-fault, security, live/archive isolation, duplicate live promotion, legacy migration, HTTP 413, and XSS tests (`evidence/pytest_dashboard.txt`):** `6/6 PASSED` (`test_crc_and_fault_corpus`, `test_malformed_types_unterminated_and_gap_integrity`, `test_uint32_seq_wrap_and_live_archive_isolation`, `test_duplicate_live_promotion_and_legacy_schema_migration`, `test_idempotent_reimport_security_and_413`, `test_frontend_xss_escaping`).
 - **Physical USB disconnect/reset/reconnect test (`evidence/usb_fault_test.json`):** Verified against physical `/dev/ttyACM0`: reached `ONLINE` (`boot_id = dad4049dc636b6b9`, HTTP `1.43 ms`), remained responsive during disconnect (`OFFLINE`, HTTP `1.23 ms`), recovered automatically after hardware hard-reset to new `boot_id = cce57ea4fbd7f9c7` (`ONLINE`, HTTP `1.34 ms`, `0` CRC errors, `0` parse errors, `0` seq gaps).
 - **Socket binding, contrast, and responsive UI (`evidence/ui/ui_verify_report.json`, `dashboard_1440.png`, `dashboard_375.png`):**
   - `ss -ltn` confirms IPv4 loopback only (`127.0.0.1:<port>`, zero `0.0.0.0` or IPv6 listeners).
@@ -239,7 +239,7 @@ Every statistical summary below retains its full raw `"samples"` array in `resul
 | **AC-12** | Verified (ADR-007) | `phase3_*.jsonl` + `verify_all.py` (`esp-nn` 20v `0 LSB`, TFLM `0 LSB`, ESP-DL `0 LSB` pow2 ref / `3 LSB <= 4` TFLM oracle / `20/20` argmax) |
 | **AC-13** | Verified | `phase1_2_bench_all.jsonl` + `verify_all.py` (`10/10` SHA-256, `16/16` zero-var LN1 & LN2 on fixture 8, all 12 stage stats + raw samples) |
 | **AC-14** | Verified | `evidence/verify_all_report.json` (`316/316` valid CRCs, `9f3c67ad9cdc` version, `0` errors) |
-| **AC-15** | Verified | `evidence/pytest_dashboard.txt` (`5/5` pass incl. per-frame live/archive isolation), `evidence/usb_fault_test.json`, `evidence/ui/ui_verify_report.json` (`127.0.0.1` only) |
+| **AC-15** | Verified | `evidence/pytest_dashboard.txt` (`6/6` pass incl. per-frame live/archive isolation, duplicate live promotion, and legacy DB migration), `evidence/usb_fault_test.json`, `evidence/ui/ui_verify_report.json` (`127.0.0.1` only) |
 | **AC-16** | Verified | `evidence/ui/dashboard_1440.png`, `dashboard_375.png`, `ui_verify_report.json` (AAA contrast, zero overflow, `OFFLINE · ARCHIVE` LED, `ORACLE` column) |
 | **AC-17** | Verified | `ROLLBACK.md`, `BUILD.md`, `scripts/rollback.sh` (MAC preflight + `esptool==5.7.0` + keep flags; partial restore removed) |
-| **AC-18** | Pending independent TEST | Awaiting Codex (`gpt-6.1-sol`) Round 3 `VERDICT.md` |
+| **AC-18** | Pending independent TEST | Awaiting Codex (`gpt-6.1-sol`) Round 4 `VERDICT.md` |

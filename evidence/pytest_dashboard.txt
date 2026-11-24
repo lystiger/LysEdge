@@ -3,12 +3,13 @@ platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/lystiger/.v
 cachedir: .pytest_cache
 rootdir: /home/lystiger/Projects/products/LysEdge
 plugins: anyio-4.16.0
-collecting ... collected 5 items
+collecting ... collected 6 items
 
-dashboard/tests/test_dashboard.py::test_crc_and_fault_corpus PASSED      [ 20%]
-dashboard/tests/test_dashboard.py::test_malformed_types_unterminated_and_gap_integrity PASSED [ 40%]
-dashboard/tests/test_dashboard.py::test_uint32_seq_wrap_and_live_archive_isolation PASSED [ 60%]
-dashboard/tests/test_dashboard.py::test_idempotent_reimport_security_and_413 PASSED [ 80%]
+dashboard/tests/test_dashboard.py::test_crc_and_fault_corpus PASSED      [ 16%]
+dashboard/tests/test_dashboard.py::test_malformed_types_unterminated_and_gap_integrity PASSED [ 33%]
+dashboard/tests/test_dashboard.py::test_uint32_seq_wrap_and_live_archive_isolation PASSED [ 50%]
+dashboard/tests/test_dashboard.py::test_duplicate_live_promotion_and_legacy_schema_migration PASSED [ 66%]
+dashboard/tests/test_dashboard.py::test_idempotent_reimport_security_and_413 PASSED [ 83%]
 dashboard/tests/test_dashboard.py::test_frontend_xss_escaping PASSED     [100%]
 
-============================== 5 passed in 0.54s ===============================
+============================== 6 passed in 0.57s ===============================

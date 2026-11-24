@@ -4,6 +4,7 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import sqlite3
 import sys
 import threading
 import urllib.error
@@ -192,6 +193,124 @@ def test_uint32_seq_wrap_and_live_archive_isolation(tmp_path: Path):
     assert st_rev["telemetry"]["temp_c"] == 42.2
     db2.close()
     db.close()
+
+
+def test_duplicate_live_promotion_and_legacy_schema_migration(tmp_path: Path):
+    """Covers Codex Round 3 R3-01: identical import-then-live promotes provenance & refreshes freshness,
+    re-importing live preserves live provenance, and pre-migration DBs upgrade cleanly."""
+    # Case 1: Earlier live frame + imported identical frame + live arrival of that identical frame
+    db1 = LysEdgeDB(tmp_path / "dup_with_prior.db")
+    f1 = sample_records(boot_id="4444444444444444", run_id="same")[1]
+    f1["seq"] = 1
+    f1["data"]["temp_c"] = 41.0
+    f2 = sample_records(boot_id="4444444444444444", run_id="same")[1]
+    f2["seq"] = 2
+    f2["ts_ms"] = 2500
+    f2["data"]["temp_c"] = 42.0
+
+    assert db1.ingest_record(f1, source="live", now=100.0)["accepted"] is True
+    assert db1.ingest_record(f2, source="import", now=101.0)["accepted"] is True
+    # Before live sees f2, ONLINE hero telemetry must stay at f1 (41.0)
+    st_pre = db1.get_state(serial_connected=True, now=101.5)
+    assert st_pre["telemetry"]["temp_c"] == 41.0
+    # Identical f2 arrives live -> deduplicated, promoted to live, freshness updated to 102.0
+    res_dup_live = db1.ingest_record(f2, source="live", now=102.0)
+    assert res_dup_live["accepted"] is False and res_dup_live["duplicate"] is True
+    st_post = db1.get_state(serial_connected=True, now=103.0)
+    assert st_post["live_status"] == "ONLINE"
+    assert st_post["telemetry_source"] == "live"
+    assert st_post["telemetry"]["temp_c"] == 42.0
+    assert st_post["diagnostics"]["last_live_at"] == 102.0
+    assert st_post["diagnostics"]["duplicate_total"] == 1
+    assert st_post["runs"][0]["accepted_frames"] == 2
+    # Re-importing an already-live frame must preserve live provenance and not alter last_live_at
+    res_reimp = db1.ingest_record(f2, source="import", now=105.0)
+    assert res_reimp["accepted"] is False and res_reimp["duplicate"] is True
+    st_reimp = db1.get_state(serial_connected=True, now=106.0)
+    assert st_reimp["live_status"] == "ONLINE"
+    assert st_reimp["telemetry_source"] == "live"
+    assert st_reimp["telemetry"]["temp_c"] == 42.0
+    assert st_reimp["diagnostics"]["last_live_at"] == 102.0
+    db1.close()
+
+    # Case 2: Import-then-live identical frame with NO earlier live telemetry
+    db2 = LysEdgeDB(tmp_path / "dup_no_prior.db")
+    f_only = sample_records(boot_id="5555555555555555", run_id="only")[1]
+    f_only["seq"] = 2
+    f_only["data"]["temp_c"] = 43.5
+    assert db2.ingest_record(f_only, source="import", now=200.0)["accepted"] is True
+    assert db2.get_state(serial_connected=True, now=200.5)["live_status"] == "OFFLINE"
+    res2 = db2.ingest_record(f_only, source="live", now=201.0)
+    assert res2["accepted"] is False and res2["duplicate"] is True
+    st2 = db2.get_state(serial_connected=True, now=202.0)
+    assert st2["live_status"] == "ONLINE"
+    assert st2["telemetry_source"] == "live"
+    assert st2["telemetry"]["temp_c"] == 43.5
+    assert st2["diagnostics"]["last_live_at"] == 201.0
+    db2.close()
+
+    # Case 3: Out-of-id-order promotion (imported earlier with lower id, then live older frame, then live promotes lower id)
+    db3 = LysEdgeDB(tmp_path / "dup_ooo.db")
+    fa = sample_records(boot_id="6666666666666666", run_id="ooo")[1]
+    fa["seq"] = 2
+    fa["data"]["temp_c"] = 50.0
+    fb = sample_records(boot_id="6666666666666666", run_id="ooo")[1]
+    fb["seq"] = 1
+    fb["data"]["temp_c"] = 40.0
+    db3.ingest_record(fa, source="import", now=300.0)  # id=1
+    db3.ingest_record(fb, source="live", now=301.0)    # id=2
+    db3.ingest_record(fa, source="live", now=302.0)    # promotes id=1 to live, received_at=302.0
+    st3 = db3.get_state(serial_connected=True, now=303.0)
+    assert st3["live_status"] == "ONLINE"
+    assert st3["telemetry_source"] == "live"
+    assert st3["telemetry"]["temp_c"] == 50.0
+    db3.close()
+
+    # Case 4: Opening a pre-migration SQLite DB (missing frames.source column) upgrades cleanly
+    legacy_path = tmp_path / "legacy.db"
+    conn = sqlite3.connect(str(legacy_path))
+    conn.executescript(
+        """
+        CREATE TABLE runs (
+            run_key TEXT PRIMARY KEY, boot_id TEXT NOT NULL, run_id TEXT NOT NULL,
+            profile TEXT NOT NULL, source TEXT NOT NULL, started_at REAL NOT NULL,
+            updated_at REAL NOT NULL, complete INTEGER NOT NULL DEFAULT 0,
+            hw_info_json TEXT, seq_last INTEGER DEFAULT 0, seq_gaps INTEGER DEFAULT 0,
+            accepted_frames INTEGER DEFAULT 0
+        );
+        CREATE TABLE frames (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, run_key TEXT NOT NULL, boot_id TEXT NOT NULL,
+            run_id TEXT NOT NULL, seq INTEGER NOT NULL, ts_ms INTEGER NOT NULL,
+            type TEXT NOT NULL, profile TEXT NOT NULL, classification TEXT NOT NULL,
+            data_json TEXT NOT NULL, frame_sha256 TEXT NOT NULL, received_at REAL NOT NULL,
+            UNIQUE(boot_id, run_id, seq, frame_sha256)
+        );
+        CREATE TABLE ingest_diagnostics (
+            id INTEGER PRIMARY KEY CHECK (id = 1), accepted_total INTEGER NOT NULL DEFAULT 0,
+            duplicate_total INTEGER NOT NULL DEFAULT 0, crc_error_total INTEGER NOT NULL DEFAULT 0,
+            parse_error_total INTEGER NOT NULL DEFAULT 0, seq_gap_total INTEGER NOT NULL DEFAULT 0,
+            last_live_at REAL
+        );
+        INSERT INTO ingest_diagnostics (id, accepted_total) VALUES (1, 1);
+        INSERT INTO runs (run_key, boot_id, run_id, profile, source, started_at, updated_at, accepted_frames)
+        VALUES ('leg:r1', 'leg', 'r1', 'bench', 'import', 10.0, 10.0, 1);
+        INSERT INTO frames (run_key, boot_id, run_id, seq, ts_ms, type, profile, classification, data_json, frame_sha256, received_at)
+        VALUES ('leg:r1', 'leg', 'r1', 1, 1000, 'telemetry', 'bench', 'measured', '{"temp_c":91.0}', 'deadbeef', 10.0);
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    db_leg = LysEdgeDB(legacy_path)
+    fl = sample_records(boot_id="leg", run_id="r1")[1]
+    fl["seq"] = 2
+    fl["data"]["temp_c"] = 44.0
+    db_leg.ingest_record(fl, source="live", now=500.0)
+    st_leg = db_leg.get_state(serial_connected=True, now=501.0)
+    assert st_leg["live_status"] == "ONLINE"
+    assert st_leg["telemetry_source"] == "live"
+    assert st_leg["telemetry"]["temp_c"] == 44.0
+    db_leg.close()
 
 
 def test_idempotent_reimport_security_and_413(tmp_path: Path):

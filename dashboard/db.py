@@ -152,7 +152,7 @@ class LysEdgeDB:
         if "source" not in cols:
             self._conn.execute("ALTER TABLE frames ADD COLUMN source TEXT NOT NULL DEFAULT 'import'")
         self._conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_frames_type_source ON frames(type, source, id DESC)"
+            "CREATE INDEX IF NOT EXISTS idx_frames_type_source_recv ON frames(type, source, received_at DESC, id DESC)"
         )
         self._conn.commit()
 
@@ -193,6 +193,16 @@ class LysEdgeDB:
                 )
             except sqlite3.IntegrityError:
                 cur.execute("UPDATE ingest_diagnostics SET duplicate_total = duplicate_total + 1 WHERE id = 1")
+                if source == "live":
+                    cur.execute(
+                        "UPDATE frames SET source = 'live', received_at = ? "
+                        "WHERE boot_id = ? AND run_id = ? AND seq = ? AND frame_sha256 = ?",
+                        (ts_now, boot_id, run_id, seq, frame_sha),
+                    )
+                    cur.execute(
+                        "UPDATE ingest_diagnostics SET last_live_at = MAX(COALESCE(last_live_at, ?), ?) WHERE id = 1",
+                        (ts_now, ts_now),
+                    )
                 self._conn.commit()
                 return {"accepted": False, "duplicate": True, "run_key": run_key}
 
@@ -224,8 +234,8 @@ class LysEdgeDB:
             if source == "live":
                 cur.execute(
                     "UPDATE ingest_diagnostics SET accepted_total = accepted_total + 1, "
-                    "seq_gap_total = seq_gap_total + ?, last_live_at = ? WHERE id = 1",
-                    (gap, ts_now),
+                    "seq_gap_total = seq_gap_total + ?, last_live_at = MAX(COALESCE(last_live_at, ?), ?) WHERE id = 1",
+                    (gap, ts_now, ts_now),
                 )
             else:
                 cur.execute(
@@ -359,7 +369,7 @@ class LysEdgeDB:
                     "SELECT data_json, ts_ms, received_at, run_key, source "
                     "FROM frames "
                     "WHERE type = 'telemetry' AND source = 'live' "
-                    "ORDER BY id DESC LIMIT 1"
+                    "ORDER BY received_at DESC, id DESC LIMIT 1"
                 ).fetchone()
                 telem_source = "live" if latest_telem else "none"
             else:
@@ -367,7 +377,7 @@ class LysEdgeDB:
                     "SELECT data_json, ts_ms, received_at, run_key, source "
                     "FROM frames "
                     "WHERE type = 'telemetry' "
-                    "ORDER BY id DESC LIMIT 1"
+                    "ORDER BY received_at DESC, id DESC LIMIT 1"
                 ).fetchone()
                 if not latest_telem:
                     telem_source = "none"
