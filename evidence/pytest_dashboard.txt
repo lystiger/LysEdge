@@ -12,4 +12,4 @@ dashboard/tests/test_dashboard.py::test_duplicate_live_promotion_and_legacy_sche
 dashboard/tests/test_dashboard.py::test_idempotent_reimport_security_and_413 PASSED [ 83%]
 dashboard/tests/test_dashboard.py::test_frontend_xss_escaping PASSED     [100%]
 
-============================== 6 passed in 0.57s ===============================
+============================== 6 passed in 0.58s ===============================

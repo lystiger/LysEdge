@@ -312,6 +312,24 @@ def test_duplicate_live_promotion_and_legacy_schema_migration(tmp_path: Path):
     assert st_leg["telemetry"]["temp_c"] == 44.0
     db_leg.close()
 
+    # Case 5 (R4-01): Direct dict ingest_record + wire-parsed parse_frame_bytes share identical frame_sha256
+    db4 = LysEdgeDB(tmp_path / "dup_wire_vs_dict.db")
+    f_raw = sample_records(boot_id="7777777777777777", run_id="hash_parity")[1]
+    f_raw["seq"] = 1
+    f_raw["data"]["temp_c"] = 46.5
+    assert db4.ingest_record(f_raw, source="import", now=400.0)["accepted"] is True
+    parsed_rec, err = parse_frame_bytes(make_frame(f_raw))
+    assert err is None and parsed_rec is not None
+    res_wire = db4.ingest_record(parsed_rec, source="live", now=402.0)
+    assert res_wire["accepted"] is False and res_wire["duplicate"] is True
+    st4 = db4.get_state(serial_connected=True, now=403.0)
+    assert st4["live_status"] == "ONLINE"
+    assert st4["telemetry_source"] == "live"
+    assert st4["telemetry"]["temp_c"] == 46.5
+    assert st4["runs"][0]["accepted_frames"] == 1
+    assert st4["runs"][0]["seq_gaps"] == 0
+    db4.close()
+
 
 def test_idempotent_reimport_security_and_413(tmp_path: Path):
     db = LysEdgeDB(tmp_path / "srv.db")

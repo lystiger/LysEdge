@@ -39,6 +39,14 @@ def _validate_record_types(obj: dict[str, Any]) -> str | None:
     return None
 
 
+def _canonical_frame_sha256(rec: dict[str, Any]) -> str:
+    """Deterministic SHA-256 over the full logical record (excluding internal _ keys),
+    so direct-dict and wire-parsed ingestion produce identical deduplication identities."""
+    canonical = {k: v for k, v in rec.items() if not k.startswith("_")}
+    blob = json.dumps(canonical, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
 def parse_frame_bytes(
     raw_line: bytes, *, require_newline: bool = True
 ) -> tuple[dict[str, Any] | None, str | None]:
@@ -79,7 +87,7 @@ def parse_frame_bytes(
     verr = _validate_record_types(obj)
     if verr is not None:
         return None, verr
-    obj["_frame_sha256"] = hashlib.sha256(json_bytes).hexdigest()
+    obj["_frame_sha256"] = _canonical_frame_sha256(obj)
     return obj, None
 
 
@@ -176,7 +184,7 @@ class LysEdgeDB:
         profile = rec["profile"]
         classification = rec["classification"]
         data_json = json.dumps(rec["data"], separators=(",", ":"), sort_keys=True)
-        frame_sha = str(rec.get("_frame_sha256") or hashlib.sha256(data_json.encode("utf-8")).hexdigest())
+        frame_sha = _canonical_frame_sha256(rec)
 
         with self._lock:
             cur = self._conn.cursor()
