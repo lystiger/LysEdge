@@ -1,0 +1,30 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "bench_coremark.c"
+        "bench_memory.c"
+        "bench_gemm.c"
+        "bench_rtos.c"
+        "bench_radio.c"
+        "bench_sustained.c"
+        "bench_transformer.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        lysedge_common
+        lysedge_models
+        coremark
+        esp_timer
+        esp_driver_gptimer
+        esp_driver_usb_serial_jtag
+        esp_wifi
+        esp_netif
+        esp_event
+        nvs_flash
+        lwip
+        bt
+        esp_mm
+        esp_psram
+        esp_hw_support
+        esp_system
+        mbedtls
+)
