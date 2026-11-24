@@ -132,7 +132,7 @@ void app_main(void)
     /* Configure non-blocking USB-Serial/JTAG RX while keeping stdout functional */
     usb_serial_jtag_driver_config_t usb_cfg = {
         .rx_buffer_size = 1024,
-        .tx_buffer_size = 16384,
+        .tx_buffer_size = 8192,
     };
     usb_serial_jtag_driver_install(&usb_cfg);
     usb_serial_jtag_vfs_use_driver();

@@ -20,7 +20,6 @@
 #define CM_KNOWN_CRCLIST   0xe714u
 #define CM_KNOWN_CRCMATRIX 0x1fd7u
 #define CM_KNOWN_CRCSTATE  0x8e3au
-#define CM_KNOWN_CRCFINAL  0xaac5u
 
 typedef struct {
     core_results res;
@@ -59,7 +58,22 @@ static void cm_free_context(core_results *r)
     }
 }
 
-static bool cm_verify_context(const core_results *r, ee_u16 *out_seedcrc)
+static ee_u16 cm_expected_crcfinal(ee_u32 iterations)
+{
+    core_results probe;
+    cm_init_context(&probe, 1);
+    ee_u16 c_pos = core_bench_list(&probe, 1);
+    ee_u16 c_neg = core_bench_list(&probe, -1);
+    cm_free_context(&probe);
+    ee_u16 c = 0;
+    for (ee_u32 i = 0; i < iterations; i++) {
+        c = crcu16(c_pos, c);
+        c = crcu16(c_neg, c);
+    }
+    return c;
+}
+
+static bool cm_verify_context(const core_results *r, ee_u16 expected_crcfinal, ee_u16 *out_seedcrc)
 {
     ee_u16 sc = 0;
     sc = crc16(r->seed1, sc);
@@ -71,7 +85,8 @@ static bool cm_verify_context(const core_results *r, ee_u16 *out_seedcrc)
            (r->crclist == CM_KNOWN_CRCLIST) &&
            (r->crcmatrix == CM_KNOWN_CRCMATRIX) &&
            (r->crcstate == CM_KNOWN_CRCSTATE) &&
-           (r->crc == CM_KNOWN_CRCFINAL) &&
+           (r->crc == expected_crcfinal) &&
+           (r->crc != 0u) &&
            (check_data_types() == 0);
 }
 
@@ -115,8 +130,9 @@ static ee_u32 calibrate_iterations_for_11s(void)
         if (secs < 1.0) iters *= 2;
     }
     configure_idle_wdt(true);
-    /* Target ~11.2 seconds so strictly >= 10.0 s inside every timed context */
+    /* Target ~11.2 seconds rounded up to nearest 500 so strictly >= 10.0 s inside every timed context */
     ee_u32 target = (ee_u32)((double)iters * (11.2 / (secs > 0.01 ? secs : 0.01)));
+    target = ((target + 499u) / 500u) * 500u;
     if (target < 1000) target = 1000;
     return target;
 }
@@ -166,6 +182,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     uint64_t total_iters = (uint64_t)iters_per_core * (uint64_t)num_cores;
     double agg_score = (wall_secs > 0.0) ? ((double)total_iters / wall_secs) : 0.0;
 
+    ee_u16 expected_crcfinal = cm_expected_crcfinal(iters_per_core);
     bool all_crc_ok = true;
     bool all_ctx_10s = true;
     char ctx_buf[768];
@@ -173,7 +190,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     pos += snprintf(ctx_buf + pos, sizeof(ctx_buf) - pos, "[");
     for (int i = 0; i < num_cores; i++) {
         ee_u16 sc = 0;
-        bool ok = cm_verify_context(&workers[i].res, &sc);
+        bool ok = cm_verify_context(&workers[i].res, expected_crcfinal, &sc);
         if (!ok) all_crc_ok = false;
         double c_secs = (double)(workers[i].t_end_us - workers[i].t_start_us) / 1e6;
         if (c_secs < 10.0) all_ctx_10s = false;
@@ -182,10 +199,11 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
             ctx_buf + pos, sizeof(ctx_buf) - pos,
             "%s{\"core\":%d,\"iterations\":%lu,\"elapsed_s\":%.4f,\"iter_per_sec\":%.3f,"
             "\"seedcrc\":\"0x%04x\",\"crclist\":\"0x%04x\",\"crcmatrix\":\"0x%04x\","
-            "\"crcstate\":\"0x%04x\",\"crcfinal\":\"0x%04x\",\"crc_valid\":%s,\"elapsed_min_10s\":%s}",
+            "\"crcstate\":\"0x%04x\",\"crcfinal\":\"0x%04x\",\"expected_crcfinal\":\"0x%04x\","
+            "\"crc_valid\":%s,\"elapsed_min_10s\":%s}",
             i == 0 ? "" : ",", i, (unsigned long)iters_per_core, c_secs, c_rate,
             sc, workers[i].res.crclist, workers[i].res.crcmatrix,
-            workers[i].res.crcstate, workers[i].res.crc,
+            workers[i].res.crcstate, workers[i].res.crc, expected_crcfinal,
             ok ? "true" : "false", (c_secs >= 10.0) ? "true" : "false");
 
         cm_free_context(&workers[i].res);

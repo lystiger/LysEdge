@@ -9,6 +9,7 @@ sdkconfig.local
 
 # Raw flash backups & secrets (backups live in ~/Backups/lysedge/)
 *.bin
+!evidence/nvs_*.bin
 *.elf
 *.map
 *.env

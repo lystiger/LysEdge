@@ -6,6 +6,8 @@
 #include "esp_heap_caps.h"
 #include "esp_memory_utils.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -103,6 +105,7 @@ static void run_fp32_gemm_case(int N, const char *placement, uint32_t caps)
         gemm_f32_scalar(A, B, C, N, N, N);
         int64_t t1 = esp_timer_get_time();
         if (i >= warmup_n) ref_us[i - warmup_n] = (double)(t1 - t0);
+        vTaskDelay(1);
     }
     memcpy(C_ref_save, C, mat_bytes);
     uint32_t ref_crc = lysedge_crc32_ieee((const uint8_t *)C, mat_bytes);
@@ -113,6 +116,7 @@ static void run_fp32_gemm_case(int N, const char *placement, uint32_t caps)
         dspm_mult_f32_aes3(A, B, C, N, N, N);
         int64_t t1 = esp_timer_get_time();
         if (i >= warmup_n) opt_us[i - warmup_n] = (double)(t1 - t0);
+        vTaskDelay(1);
     }
     uint32_t opt_crc = lysedge_crc32_ieee((const uint8_t *)C, mat_bytes);
 
@@ -226,6 +230,7 @@ static void run_int8_gemm_case(int N, const char *placement, uint32_t caps)
         }
         int64_t t1 = esp_timer_get_time();
         if (it >= warmup_n) ref_us[it - warmup_n] = (double)(t1 - t0);
+        vTaskDelay(1);
     }
     memcpy(C_ref_save, C, c_bytes);
     uint32_t ref_crc = lysedge_crc32_ieee((const uint8_t *)C, c_bytes);
@@ -242,6 +247,7 @@ static void run_int8_gemm_case(int N, const char *placement, uint32_t caps)
         }
         int64_t t1 = esp_timer_get_time();
         if (it >= warmup_n) opt_us[it - warmup_n] = (double)(t1 - t0);
+        vTaskDelay(1);
     }
     uint32_t opt_crc = lysedge_crc32_ieee((const uint8_t *)C, c_bytes);
 
