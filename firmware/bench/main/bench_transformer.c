@@ -54,7 +54,7 @@ static uint32_t int_isqrt_u32(uint32_t n)
     return res;
 }
 
-static void int_layernorm_row(const int8_t *row, const int8_t *gamma, const int8_t *beta, int8_t *out)
+static uint32_t int_layernorm_row(const int8_t *row, const int8_t *gamma, const int8_t *beta, int8_t *out)
 {
     int32_t s = 0;
     for (int j = 0; j < LYSEDGE_TF_D_MODEL; j++) s += (int32_t)row[j];
@@ -72,6 +72,7 @@ static void int_layernorm_row(const int8_t *row, const int8_t *gamma, const int8
         int32_t scaled = (norm * (int32_t)gamma[j]) >> 7;
         out[j] = clamp_i8(scaled + (int32_t)beta[j]);
     }
+    return var_sum;
 }
 
 static inline int32_t dot_s8_scalar(const int8_t *a, const int8_t *b, int len)
@@ -134,7 +135,8 @@ typedef struct {
 } tf_workspace_t;
 
 static void transformer_forward(const int8_t *X, int8_t *out, tf_workspace_t *ws,
-                                bool use_simd, tf_stage_us_t *st)
+                                bool use_simd, tf_stage_us_t *st,
+                                int *ln1_zero_var_rows, int *ln2_zero_var_rows)
 {
     int64_t t0 = esp_timer_get_time();
     linear_i8(X, tf_Wq, tf_bq, ws->Q, LYSEDGE_TF_SEQ, LYSEDGE_TF_D_MODEL, LYSEDGE_TF_D_MODEL, 9, use_simd);
@@ -142,7 +144,6 @@ static void transformer_forward(const int8_t *X, int8_t *out, tf_workspace_t *ws
     linear_i8(X, tf_Wv, tf_bv, ws->V, LYSEDGE_TF_SEQ, LYSEDGE_TF_D_MODEL, LYSEDGE_TF_D_MODEL, 9, use_simd);
     int64_t t1 = esp_timer_get_time();
 
-    /* Multi-head scaled dot-product attention + deterministic integer LUT softmax */
     for (int h = 0; h < LYSEDGE_TF_N_HEADS; h++) {
         int c0 = h * LYSEDGE_TF_D_HEAD;
         for (int t = 0; t < LYSEDGE_TF_SEQ; t++) {
@@ -188,8 +189,11 @@ static void transformer_forward(const int8_t *X, int8_t *out, tf_workspace_t *ws
     for (int i = 0; i < LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL; i++) {
         ws->res[i] = clamp_i8((int32_t)X[i] + (int32_t)ws->proj_o[i]);
     }
+    int z1 = 0;
     for (int t = 0; t < LYSEDGE_TF_SEQ; t++) {
-        int_layernorm_row(&ws->res[t * LYSEDGE_TF_D_MODEL], tf_ln1_g, tf_ln1_b, &ws->ln1[t * LYSEDGE_TF_D_MODEL]);
+        if (int_layernorm_row(&ws->res[t * LYSEDGE_TF_D_MODEL], tf_ln1_g, tf_ln1_b, &ws->ln1[t * LYSEDGE_TF_D_MODEL]) == 0u) {
+            z1++;
+        }
     }
     int64_t t4 = esp_timer_get_time();
 
@@ -203,10 +207,16 @@ static void transformer_forward(const int8_t *X, int8_t *out, tf_workspace_t *ws
     for (int i = 0; i < LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL; i++) {
         ws->res[i] = clamp_i8((int32_t)ws->ln1[i] + (int32_t)ws->ff2[i]);
     }
+    int z2 = 0;
     for (int t = 0; t < LYSEDGE_TF_SEQ; t++) {
-        int_layernorm_row(&ws->res[t * LYSEDGE_TF_D_MODEL], tf_ln2_g, tf_ln2_b, &out[t * LYSEDGE_TF_D_MODEL]);
+        if (int_layernorm_row(&ws->res[t * LYSEDGE_TF_D_MODEL], tf_ln2_g, tf_ln2_b, &out[t * LYSEDGE_TF_D_MODEL]) == 0u) {
+            z2++;
+        }
     }
     int64_t t6 = esp_timer_get_time();
+
+    if (ln1_zero_var_rows) *ln1_zero_var_rows = z1;
+    if (ln2_zero_var_rows) *ln2_zero_var_rows = z2;
 
     if (st) {
         st->qkv_us = (double)(t1 - t0);
@@ -229,6 +239,40 @@ static void sha256_hex(const uint8_t *data, size_t len, char out_hex[65])
     out_hex[64] = '\0';
 }
 
+static char *format_stage_stats_bundle(const double *qkv, const double *attn, const double *outp,
+                                       const double *ln1, const double *ffn, const double *ln2,
+                                       size_t n, size_t warmup_n)
+{
+    lysedge_stats_t s_qkv, s_attn, s_outp, s_ln1, s_ffn, s_ln2;
+    lysedge_compute_stats(qkv, n, warmup_n, &s_qkv);
+    lysedge_compute_stats(attn, n, warmup_n, &s_attn);
+    lysedge_compute_stats(outp, n, warmup_n, &s_outp);
+    lysedge_compute_stats(ln1, n, warmup_n, &s_ln1);
+    lysedge_compute_stats(ffn, n, warmup_n, &s_ffn);
+    lysedge_compute_stats(ln2, n, warmup_n, &s_ln2);
+
+    char *j_qkv  = lysedge_format_stats_with_samples_alloc(&s_qkv, qkv, "us", 1);
+    char *j_attn = lysedge_format_stats_with_samples_alloc(&s_attn, attn, "us", 1);
+    char *j_outp = lysedge_format_stats_with_samples_alloc(&s_outp, outp, "us", 1);
+    char *j_ln1  = lysedge_format_stats_with_samples_alloc(&s_ln1, ln1, "us", 1);
+    char *j_ffn  = lysedge_format_stats_with_samples_alloc(&s_ffn, ffn, "us", 1);
+    char *j_ln2  = lysedge_format_stats_with_samples_alloc(&s_ln2, ln2, "us", 1);
+
+    char *bundle = NULL;
+    if (j_qkv && j_attn && j_outp && j_ln1 && j_ffn && j_ln2) {
+        size_t cap = strlen(j_qkv) + strlen(j_attn) + strlen(j_outp) +
+                     strlen(j_ln1) + strlen(j_ffn) + strlen(j_ln2) + 160;
+        bundle = (char *)malloc(cap);
+        if (bundle) {
+            snprintf(bundle, cap,
+                     "{\"qkv\":%s,\"attn_softmax\":%s,\"out_proj\":%s,\"ln1\":%s,\"ffn\":%s,\"ln2\":%s}",
+                     j_qkv, j_attn, j_outp, j_ln1, j_ffn, j_ln2);
+        }
+    }
+    free(j_qkv); free(j_attn); free(j_outp); free(j_ln1); free(j_ffn); free(j_ln2);
+    return bundle;
+}
+
 void bench_run_transformer(void)
 {
     size_t sram_before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
@@ -247,17 +291,23 @@ void bench_run_transformer(void)
         return;
     }
 
-    /* 1. Verify ALL 10 deterministic test vectors (scalar vs PIE SIMD) & emit SHA-256 hashes for oracle */
+    /* 1. Verify ALL 10 deterministic test vectors (scalar vs PIE SIMD) & emit SHA-256 + zero-var counts */
     int total_mismatches = 0;
     int max_abs_diff = 0;
-    char vec_json[1600];
+    int z_ln1_vec8 = 0, z_ln2_vec8 = 0;
+    char vec_json[2400];
     size_t vpos = 0;
     vpos += snprintf(vec_json + vpos, sizeof(vec_json) - vpos, "[");
 
     for (int v = 0; v < LYSEDGE_TF_NUM_VECS; v++) {
         const int8_t *inp = &tf_test_inputs[v * LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL];
-        transformer_forward(inp, out_ref, ws, false, NULL);
-        transformer_forward(inp, out_simd, ws, true, NULL);
+        int z1 = 0, z2 = 0;
+        transformer_forward(inp, out_ref, ws, false, NULL, NULL, NULL);
+        transformer_forward(inp, out_simd, ws, true, NULL, &z1, &z2);
+        if (v == 8) {
+            z_ln1_vec8 = z1;
+            z_ln2_vec8 = z2;
+        }
         int vmax = 0, vmis = 0;
         for (int i = 0; i < LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL; i++) {
             int d = abs((int)out_ref[i] - (int)out_simd[i]);
@@ -266,50 +316,61 @@ void bench_run_transformer(void)
         }
         if (vmax > max_abs_diff) max_abs_diff = vmax;
         total_mismatches += vmis;
-        char h_ref[65], h_simd[65];
-        sha256_hex((const uint8_t *)out_ref, LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL, h_ref);
+        char h_simd[65];
         sha256_hex((const uint8_t *)out_simd, LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL, h_simd);
         vpos += snprintf(
             vec_json + vpos, sizeof(vec_json) - vpos,
-            "%s{\"idx\":%d,\"out_sha256\":\"%s\",\"simd_match\":%s,\"max_diff\":%d}",
-            v == 0 ? "" : ",", v, h_simd, (vmis == 0) ? "true" : "false", vmax);
+            "%s{\"idx\":%d,\"out_sha256\":\"%s\",\"simd_match\":%s,\"max_diff\":%d,"
+            "\"ln1_zero_var_rows\":%d,\"ln2_zero_var_rows\":%d}",
+            v == 0 ? "" : ",", v, h_simd, (vmis == 0) ? "true" : "false", vmax, z1, z2);
     }
     snprintf(vec_json + vpos, sizeof(vec_json) - vpos, "]");
 
-    /* 2. Timed latency benchmark: warmup_n=5, n=50 whole-block + stage breakdown */
+    /* 2. Timed latency benchmark: warmup_n=5, n=50 whole-block + full per-stage distributions */
     const size_t warmup_n = 5;
     const size_t n = 50;
     double *ref_us = (double *)malloc(n * sizeof(double));
     double *simd_us = (double *)malloc(n * sizeof(double));
-    tf_stage_us_t st_ref_sum = {0}, st_simd_sum = {0};
+    double *r_qkv = (double *)malloc(n * sizeof(double));
+    double *r_attn = (double *)malloc(n * sizeof(double));
+    double *r_outp = (double *)malloc(n * sizeof(double));
+    double *r_ln1 = (double *)malloc(n * sizeof(double));
+    double *r_ffn = (double *)malloc(n * sizeof(double));
+    double *r_ln2 = (double *)malloc(n * sizeof(double));
+    double *s_qkv = (double *)malloc(n * sizeof(double));
+    double *s_attn = (double *)malloc(n * sizeof(double));
+    double *s_outp = (double *)malloc(n * sizeof(double));
+    double *s_ln1 = (double *)malloc(n * sizeof(double));
+    double *s_ffn = (double *)malloc(n * sizeof(double));
+    double *s_ln2 = (double *)malloc(n * sizeof(double));
+
+    double ref_sum[6] = {0}, simd_sum[6] = {0};
 
     for (size_t i = 0; i < warmup_n + n; i++) {
         const int8_t *inp = &tf_test_inputs[(i % LYSEDGE_TF_NUM_VECS) * LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL];
         tf_stage_us_t s;
-        transformer_forward(inp, out_ref, ws, false, &s);
+        transformer_forward(inp, out_ref, ws, false, &s, NULL, NULL);
         if (i >= warmup_n) {
-            ref_us[i - warmup_n] = s.total_us;
-            st_ref_sum.qkv_us += s.qkv_us;
-            st_ref_sum.attn_us += s.attn_us;
-            st_ref_sum.out_proj_us += s.out_proj_us;
-            st_ref_sum.ln1_us += s.ln1_us;
-            st_ref_sum.ffn_us += s.ffn_us;
-            st_ref_sum.ln2_us += s.ln2_us;
+            size_t k = i - warmup_n;
+            ref_us[k] = s.total_us;
+            r_qkv[k] = s.qkv_us; r_attn[k] = s.attn_us; r_outp[k] = s.out_proj_us;
+            r_ln1[k] = s.ln1_us; r_ffn[k] = s.ffn_us; r_ln2[k] = s.ln2_us;
+            ref_sum[0] += s.qkv_us; ref_sum[1] += s.attn_us; ref_sum[2] += s.out_proj_us;
+            ref_sum[3] += s.ln1_us; ref_sum[4] += s.ffn_us; ref_sum[5] += s.ln2_us;
         }
     }
 
     for (size_t i = 0; i < warmup_n + n; i++) {
         const int8_t *inp = &tf_test_inputs[(i % LYSEDGE_TF_NUM_VECS) * LYSEDGE_TF_SEQ * LYSEDGE_TF_D_MODEL];
         tf_stage_us_t s;
-        transformer_forward(inp, out_simd, ws, true, &s);
+        transformer_forward(inp, out_simd, ws, true, &s, NULL, NULL);
         if (i >= warmup_n) {
-            simd_us[i - warmup_n] = s.total_us;
-            st_simd_sum.qkv_us += s.qkv_us;
-            st_simd_sum.attn_us += s.attn_us;
-            st_simd_sum.out_proj_us += s.out_proj_us;
-            st_simd_sum.ln1_us += s.ln1_us;
-            st_simd_sum.ffn_us += s.ffn_us;
-            st_simd_sum.ln2_us += s.ln2_us;
+            size_t k = i - warmup_n;
+            simd_us[k] = s.total_us;
+            s_qkv[k] = s.qkv_us; s_attn[k] = s.attn_us; s_outp[k] = s.out_proj_us;
+            s_ln1[k] = s.ln1_us; s_ffn[k] = s.ffn_us; s_ln2[k] = s.ln2_us;
+            simd_sum[0] += s.qkv_us; simd_sum[1] += s.attn_us; simd_sum[2] += s.out_proj_us;
+            simd_sum[3] += s.ln1_us; simd_sum[4] += s.ffn_us; simd_sum[5] += s.ln2_us;
         }
     }
 
@@ -319,36 +380,45 @@ void bench_run_transformer(void)
     double speedup = (ss.p50 > 0.0) ? (sr.p50 / ss.p50) : 0.0;
     lysedge_hw_set_last_inference_ms(ss.p50 / 1000.0, true);
 
-    char jr[256], js[256];
-    lysedge_format_stats_json(jr, sizeof(jr), &sr, "us");
-    lysedge_format_stats_json(js, sizeof(js), &ss, "us");
+    char *jr = lysedge_format_stats_with_samples_alloc(&sr, ref_us, "us", 1);
+    char *js = lysedge_format_stats_with_samples_alloc(&ss, simd_us, "us", 1);
+    char *j_st_ref = format_stage_stats_bundle(r_qkv, r_attn, r_outp, r_ln1, r_ffn, r_ln2, n, warmup_n);
+    char *j_st_simd = format_stage_stats_bundle(s_qkv, s_attn, s_outp, s_ln1, s_ffn, s_ln2, n, warmup_n);
 
-    char *out = (char *)malloc(3500);
-    if (out) {
-        snprintf(
-            out, 3500,
-            "{\"model\":\"mini_transformer_int8\",\"framework\":\"custom_int8_pie_s3\","
-            "\"arch\":{\"seq_len\":%d,\"d_model\":%d,\"n_heads\":%d,\"d_head\":%d,\"d_ff\":%d,\"layers\":1},"
-            "\"weights_sha256\":\"%s\",\"vectors_sha256\":\"%s\","
-            "\"num_vectors\":%d,\"scalar_vs_simd_max_diff\":%d,\"scalar_vs_simd_mismatches\":%d,"
-            "\"memory\":{\"workspace_struct_bytes\":%u,\"sram_alloc_bytes\":%u,\"psram_alloc_bytes\":0,\"weights_rodata_bytes\":9216},"
-            "\"speedup_whole_block_p50\":%.3f,"
-            "\"scalar_us\":%s,\"simd_us\":%s,"
-            "\"stage_mean_us_scalar\":{\"qkv\":%.1f,\"attn_softmax\":%.1f,\"out_proj\":%.1f,\"ln1\":%.1f,\"ffn\":%.1f,\"ln2\":%.1f},"
-            "\"stage_mean_us_simd\":{\"qkv\":%.1f,\"attn_softmax\":%.1f,\"out_proj\":%.1f,\"ln1\":%.1f,\"ffn\":%.1f,\"ln2\":%.1f},"
-            "\"vectors\":%s}",
-            LYSEDGE_TF_SEQ, LYSEDGE_TF_D_MODEL, LYSEDGE_TF_N_HEADS, LYSEDGE_TF_D_HEAD, LYSEDGE_TF_D_FF,
-            LYSEDGE_TF_WEIGHTS_SHA256, LYSEDGE_TF_VECTORS_SHA256,
-            LYSEDGE_TF_NUM_VECS, max_abs_diff, total_mismatches,
-            (unsigned)sizeof(tf_workspace_t), (unsigned)sram_used,
-            speedup, jr, js,
-            st_ref_sum.qkv_us / n, st_ref_sum.attn_us / n, st_ref_sum.out_proj_us / n,
-            st_ref_sum.ln1_us / n, st_ref_sum.ffn_us / n, st_ref_sum.ln2_us / n,
-            st_simd_sum.qkv_us / n, st_simd_sum.attn_us / n, st_simd_sum.out_proj_us / n,
-            st_simd_sum.ln1_us / n, st_simd_sum.ffn_us / n, st_simd_sum.ln2_us / n,
-            vec_json);
-        lysedge_emit("tinyml_result", "measured", out);
-        free(out);
+    if (jr && js && j_st_ref && j_st_simd) {
+        size_t out_cap = strlen(jr) + strlen(js) + strlen(j_st_ref) + strlen(j_st_simd) + strlen(vec_json) + 1200;
+        char *out = (char *)malloc(out_cap);
+        if (out) {
+            snprintf(
+                out, out_cap,
+                "{\"model\":\"mini_transformer_int8\",\"framework\":\"custom_int8_pie_s3\","
+                "\"arch\":{\"seq_len\":%d,\"d_model\":%d,\"n_heads\":%d,\"d_head\":%d,\"d_ff\":%d,\"layers\":1},"
+                "\"weights_sha256\":\"%s\",\"vectors_sha256\":\"%s\","
+                "\"num_vectors\":%d,\"scalar_vs_simd_max_diff\":%d,\"scalar_vs_simd_mismatches\":%d,"
+                "\"zero_var_fixture\":{\"idx\":8,\"ln1_zero_var_rows\":%d,\"ln2_zero_var_rows\":%d},"
+                "\"memory\":{\"workspace_struct_bytes\":%u,\"sram_alloc_bytes\":%u,\"psram_alloc_bytes\":0,\"weights_rodata_bytes\":9216},"
+                "\"speedup_whole_block_p50\":%.3f,"
+                "\"scalar_us\":%s,\"simd_us\":%s,"
+                "\"stage_mean_us_scalar\":{\"qkv\":%.1f,\"attn_softmax\":%.1f,\"out_proj\":%.1f,\"ln1\":%.1f,\"ffn\":%.1f,\"ln2\":%.1f},"
+                "\"stage_mean_us_simd\":{\"qkv\":%.1f,\"attn_softmax\":%.1f,\"out_proj\":%.1f,\"ln1\":%.1f,\"ffn\":%.1f,\"ln2\":%.1f},"
+                "\"stage_stats_us_scalar\":%s,"
+                "\"stage_stats_us_simd\":%s,"
+                "\"vectors\":%s}",
+                LYSEDGE_TF_SEQ, LYSEDGE_TF_D_MODEL, LYSEDGE_TF_N_HEADS, LYSEDGE_TF_D_HEAD, LYSEDGE_TF_D_FF,
+                LYSEDGE_TF_WEIGHTS_SHA256, LYSEDGE_TF_VECTORS_SHA256,
+                LYSEDGE_TF_NUM_VECS, max_abs_diff, total_mismatches,
+                z_ln1_vec8, z_ln2_vec8,
+                (unsigned)sizeof(tf_workspace_t), (unsigned)sram_used,
+                speedup, jr, js,
+                ref_sum[0] / n, ref_sum[1] / n, ref_sum[2] / n,
+                ref_sum[3] / n, ref_sum[4] / n, ref_sum[5] / n,
+                simd_sum[0] / n, simd_sum[1] / n, simd_sum[2] / n,
+                simd_sum[3] / n, simd_sum[4] / n, simd_sum[5] / n,
+                j_st_ref, j_st_simd,
+                vec_json);
+            lysedge_emit("tinyml_result", "measured", out);
+            free(out);
+        }
     }
 
     /* Emit clearly labeled ESTIMATED scaling study (never mixed into measured record) */
@@ -365,8 +435,10 @@ void bench_run_transformer(void)
         base_ms, base_ms * 8.0, base_ms * 36.0, base_ms * 288.0);
     lysedge_emit("tinyml_scaling", "estimated", est);
 
-    free(ref_us);
-    free(simd_us);
+    free(jr); free(js); free(j_st_ref); free(j_st_simd);
+    free(ref_us); free(simd_us);
+    free(r_qkv); free(r_attn); free(r_outp); free(r_ln1); free(r_ffn); free(r_ln2);
+    free(s_qkv); free(s_attn); free(s_outp); free(s_ln1); free(s_ffn); free(s_ln2);
     heap_caps_free(ws);
     heap_caps_free(out_ref);
     heap_caps_free(out_simd);

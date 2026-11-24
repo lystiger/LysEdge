@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
 import sys
 import threading
 import time
@@ -47,7 +49,7 @@ class SerialCollectorThread(threading.Thread):
 
     def run(self) -> None:
         try:
-            import serial  # type: ignore
+            import serial  # type: ignore  # noqa: F401
         except ImportError:
             self.last_error = "pyserial_not_installed"
             return
@@ -71,7 +73,7 @@ class SerialCollectorThread(threading.Thread):
                         nl = buf.index(b"\n")
                         line = bytes(buf[: nl + 1])
                         del buf[: nl + 1]
-                        rec, err = parse_frame_bytes(line)
+                        rec, err = parse_frame_bytes(line, require_newline=True)
                         if err:
                             self.db.record_error(err)
                         elif rec:
@@ -94,14 +96,15 @@ class SerialCollectorThread(threading.Thread):
 
 
 def run_cli_capture(port: str, command: str | None, out_path: Path, db_path: Path | None, timeout_s: float) -> int:
-    import serial  # type: ignore
-
     out_path.parent.mkdir(parents=True, exist_ok=True)
     db = LysEdgeDB(db_path) if db_path else None
+    utc_start = dt.datetime.now(dt.timezone.utc).isoformat()
     t0 = time.monotonic()
+    cmd_sent_s: float | None = None
     completed = False
     accepted = 0
     crc_errs = 0
+    frame_timings: list[dict] = []
 
     with open_esp32s3_serial(port, 115200, timeout=0.25) as ser, out_path.open("wb") as fout:
         time.sleep(0.4)
@@ -109,6 +112,7 @@ def run_cli_capture(port: str, command: str | None, out_path: Path, db_path: Pat
         if command:
             ser.write((command.strip() + "\n").encode("utf-8"))
             ser.flush()
+            cmd_sent_s = round(time.monotonic() - t0, 4)
 
         buf = bytearray()
         while (time.monotonic() - t0) < timeout_s:
@@ -122,7 +126,8 @@ def run_cli_capture(port: str, command: str | None, out_path: Path, db_path: Pat
                 nl = buf.index(b"\n")
                 line = bytes(buf[: nl + 1])
                 del buf[: nl + 1]
-                rec, err = parse_frame_bytes(line)
+                now_mono = time.monotonic()
+                rec, err = parse_frame_bytes(line, require_newline=True)
                 if err:
                     crc_errs += 1
                     if db:
@@ -131,7 +136,20 @@ def run_cli_capture(port: str, command: str | None, out_path: Path, db_path: Pat
                     accepted += 1
                     if db:
                         db.ingest_record(rec, source="live")
-                    print(f"[{rec['type']}] seq={rec['seq']} class={rec['classification']}", flush=True)
+                    suite_or_model = rec["data"].get("suite") or rec["data"].get("model") or rec["type"]
+                    frame_timings.append(
+                        {
+                            "seq": rec["seq"],
+                            "type": rec["type"],
+                            "tag": suite_or_model,
+                            "boot_id": rec["boot_id"],
+                            "run_id": rec["run_id"],
+                            "device_ts_ms": rec["ts_ms"],
+                            "host_elapsed_s": round(now_mono - t0, 4),
+                            "host_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+                        }
+                    )
+                    print(f"[{rec['type']}] seq={rec['seq']} class={rec['classification']} t={now_mono-t0:.2f}s", flush=True)
                     if rec["type"] == "run_complete":
                         completed = True
             if completed:
@@ -140,9 +158,27 @@ def run_cli_capture(port: str, command: str | None, out_path: Path, db_path: Pat
                 buf.clear()
                 crc_errs += 1
 
+    elapsed_s = round(time.monotonic() - t0, 4)
+    utc_end = dt.datetime.now(dt.timezone.utc).isoformat()
+    timing_path = out_path.with_suffix(".host_timing.json")
+    timing_doc = {
+        "raw_file": out_path.name,
+        "port": port,
+        "command": command,
+        "utc_start": utc_start,
+        "utc_end": utc_end,
+        "command_sent_offset_s": cmd_sent_s,
+        "host_elapsed_s": elapsed_s,
+        "completed": completed,
+        "accepted_frames": accepted,
+        "errors": crc_errs,
+        "frames": frame_timings,
+    }
+    timing_path.write_text(json.dumps(timing_doc, indent=2) + "\n")
+
     if db:
         db.close()
-    print(f"CAPTURE_DONE completed={completed} accepted={accepted} errors={crc_errs} elapsed_s={time.monotonic()-t0:.2f}")
+    print(f"CAPTURE_DONE completed={completed} accepted={accepted} errors={crc_errs} elapsed_s={elapsed_s:.2f}")
     return 0 if (completed or command is None) else 1
 
 

@@ -69,7 +69,7 @@ static void run_single_region_bw(const char *region_name, size_t size_bytes, uin
     double *wc_mb = (double *)malloc(n * sizeof(double));
     double *ws_mb = (double *)malloc(n * sizeof(double));
 
-    /* 1. READ */
+    /* 1. READ (decimal MB/s: bytes / 1e6 / dt_s) */
     uint32_t checksum = 0;
     for (size_t i = 0; i < warmup_n + n; i++) {
         if (actual_ext && size_bytes > 4096) {
@@ -82,22 +82,22 @@ static void run_single_region_bw(const char *region_name, size_t size_bytes, uin
         checksum = s;
         if (i >= warmup_n) {
             double dt_s = (double)(t1 - t0) / 1e6;
-            r_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / (1024.0 * 1024.0) / dt_s) : 0.0;
+            r_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / 1e6 / dt_s) : 0.0;
         }
     }
 
-    /* 2. WRITE (cached only) */
+    /* 2. WRITE (cached only, decimal MB/s) */
     for (size_t i = 0; i < warmup_n + n; i++) {
         int64_t t0 = esp_timer_get_time();
         seq_write_u32(buf, size_bytes, (uint32_t)(0x1000u + i));
         int64_t t1 = esp_timer_get_time();
         if (i >= warmup_n) {
             double dt_s = (double)(t1 - t0) / 1e6;
-            wc_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / (1024.0 * 1024.0) / dt_s) : 0.0;
+            wc_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / 1e6 / dt_s) : 0.0;
         }
     }
 
-    /* 3. WRITE + CACHE SYNC (honest external writeback for PSRAM; identical to write for SRAM) */
+    /* 3. WRITE + CACHE SYNC (honest external writeback for PSRAM, decimal MB/s) */
     for (size_t i = 0; i < warmup_n + n; i++) {
         int64_t t0 = esp_timer_get_time();
         seq_write_u32(buf, size_bytes, (uint32_t)(0x2000u + i));
@@ -107,7 +107,7 @@ static void run_single_region_bw(const char *region_name, size_t size_bytes, uin
         int64_t t1 = esp_timer_get_time();
         if (i >= warmup_n) {
             double dt_s = (double)(t1 - t0) / 1e6;
-            ws_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / (1024.0 * 1024.0) / dt_s) : 0.0;
+            ws_mb[i - warmup_n] = (dt_s > 0.0) ? ((double)size_bytes / 1e6 / dt_s) : 0.0;
         }
     }
 
@@ -116,25 +116,34 @@ static void run_single_region_bw(const char *region_name, size_t size_bytes, uin
     lysedge_compute_stats(wc_mb, n, warmup_n, &swc);
     lysedge_compute_stats(ws_mb, n, warmup_n, &sws);
 
-    char jr[256], jwc[256], jws[256];
-    lysedge_format_stats_json(jr, sizeof(jr), &sr, "MB/s");
-    lysedge_format_stats_json(jwc, sizeof(jwc), &swc, "MB/s");
-    lysedge_format_stats_json(jws, sizeof(jws), &sws, "MB/s");
+    char *jr = lysedge_format_stats_with_samples_alloc(&sr, r_mb, "MB/s", 4);
+    char *jwc = lysedge_format_stats_with_samples_alloc(&swc, wc_mb, "MB/s", 4);
+    char *jws = lysedge_format_stats_with_samples_alloc(&sws, ws_mb, "MB/s", 4);
 
-    char out[1280];
-    snprintf(
-        out, sizeof(out),
-        "{\"suite\":\"mem_bandwidth\",\"op\":\"read_write\",\"region\":\"%s\","
-        "\"size_bytes\":%u,\"addr\":\"0x%08lx\",\"external_ram\":%s,\"expected_psram\":%s,"
-        "\"alignment\":64,\"cache_treatment\":\"%s\",\"read_checksum\":\"0x%08lx\","
-        "\"read_mb_s\":%s,\"write_cached_mb_s\":%s,\"write_sync_mb_s\":%s}",
-        region_name, (unsigned)size_bytes, (unsigned long)(uintptr_t)buf,
-        actual_ext ? "true" : "false", is_psram ? "true" : "false",
-        actual_ext ? (size_bytes > 4096 ? "msync_invalidate_before_read_and_c2m_for_write_sync" : "hot_l1_cache_baseline")
-                   : "internal_sram_direct",
-        (unsigned long)checksum, jr, jwc, jws);
-    lysedge_emit("bench_result", "measured", out);
+    if (jr && jwc && jws) {
+        size_t out_cap = strlen(jr) + strlen(jwc) + strlen(jws) + 640;
+        char *out = (char *)malloc(out_cap);
+        if (out) {
+            snprintf(
+                out, out_cap,
+                "{\"suite\":\"mem_bandwidth\",\"op\":\"read_write\",\"region\":\"%s\","
+                "\"size_bytes\":%u,\"byte_unit_divisor\":1000000,"
+                "\"addr\":\"0x%08lx\",\"external_ram\":%s,\"expected_psram\":%s,"
+                "\"alignment\":64,\"cache_treatment\":\"%s\",\"read_checksum\":\"0x%08lx\","
+                "\"read_mb_s\":%s,\"write_cached_mb_s\":%s,\"write_sync_mb_s\":%s}",
+                region_name, (unsigned)size_bytes, (unsigned long)(uintptr_t)buf,
+                actual_ext ? "true" : "false", is_psram ? "true" : "false",
+                actual_ext ? (size_bytes > 4096 ? "msync_invalidate_before_read_and_c2m_for_write_sync" : "hot_l1_cache_baseline")
+                           : "internal_sram_direct",
+                (unsigned long)checksum, jr, jwc, jws);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+    }
 
+    free(jr);
+    free(jwc);
+    free(jws);
     free(r_mb);
     free(wc_mb);
     free(ws_mb);
@@ -182,7 +191,7 @@ static void run_copy_bw(const char *label, size_t size_bytes, uint32_t src_caps,
         int64_t t1 = esp_timer_get_time();
         if (i >= warmup_n) {
             double dt_s = (double)(t1 - t0) / 1e6;
-            double mb = (dt_s > 0.0) ? ((double)size_bytes / (1024.0 * 1024.0) / dt_s) : 0.0;
+            double mb = (dt_s > 0.0) ? ((double)size_bytes / 1e6 / dt_s) : 0.0;
             payload_mb[i - warmup_n] = mb;
             bus_mb[i - warmup_n] = 2.0 * mb;
         }
@@ -195,23 +204,31 @@ static void run_copy_bw(const char *label, size_t size_bytes, uint32_t src_caps,
     lysedge_compute_stats(payload_mb, n, warmup_n, &sp);
     lysedge_compute_stats(bus_mb, n, warmup_n, &sb);
 
-    char jp[256], jb[256];
-    lysedge_format_stats_json(jp, sizeof(jp), &sp, "MB/s");
-    lysedge_format_stats_json(jb, sizeof(jb), &sb, "MB/s");
+    char *jp = lysedge_format_stats_with_samples_alloc(&sp, payload_mb, "MB/s", 4);
+    char *jb = lysedge_format_stats_with_samples_alloc(&sb, bus_mb, "MB/s", 4);
 
-    char out[1200];
-    snprintf(
-        out, sizeof(out),
-        "{\"suite\":\"mem_bandwidth\",\"op\":\"copy\",\"label\":\"%s\",\"size_bytes\":%u,"
-        "\"src_addr\":\"0x%08lx\",\"src_external\":%s,\"dst_addr\":\"0x%08lx\",\"dst_external\":%s,"
-        "\"verify_match\":%s,\"payload_convention\":\"buf_size/dt\",\"bus_convention\":\"2*buf_size/dt\","
-        "\"payload_mb_s\":%s,\"bus_traffic_mb_s\":%s}",
-        label, (unsigned)size_bytes,
-        (unsigned long)(uintptr_t)src, src_ext ? "true" : "false",
-        (unsigned long)(uintptr_t)dst, dst_ext ? "true" : "false",
-        copy_ok ? "true" : "false", jp, jb);
-    lysedge_emit("bench_result", "measured", out);
+    if (jp && jb) {
+        size_t out_cap = strlen(jp) + strlen(jb) + 640;
+        char *out = (char *)malloc(out_cap);
+        if (out) {
+            snprintf(
+                out, out_cap,
+                "{\"suite\":\"mem_bandwidth\",\"op\":\"copy\",\"label\":\"%s\",\"size_bytes\":%u,"
+                "\"byte_unit_divisor\":1000000,"
+                "\"src_addr\":\"0x%08lx\",\"src_external\":%s,\"dst_addr\":\"0x%08lx\",\"dst_external\":%s,"
+                "\"verify_match\":%s,\"payload_convention\":\"buf_size/1e6/dt\",\"bus_convention\":\"2*buf_size/1e6/dt\","
+                "\"payload_mb_s\":%s,\"bus_traffic_mb_s\":%s}",
+                label, (unsigned)size_bytes,
+                (unsigned long)(uintptr_t)src, src_ext ? "true" : "false",
+                (unsigned long)(uintptr_t)dst, dst_ext ? "true" : "false",
+                copy_ok ? "true" : "false", jp, jb);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+    }
 
+    free(jp);
+    free(jb);
     free(payload_mb);
     free(bus_mb);
     heap_caps_free(src);
@@ -274,21 +291,28 @@ static void run_alloc_latency(const char *region, uint32_t caps, size_t blk_size
     lysedge_stats_t sa, sf;
     lysedge_compute_stats(alloc_us, n, warmup_n, &sa);
     lysedge_compute_stats(free_us, n, warmup_n, &sf);
-    char ja[256], jf[256];
-    lysedge_format_stats_json(ja, sizeof(ja), &sa, "us");
-    lysedge_format_stats_json(jf, sizeof(jf), &sf, "us");
+    char *ja = lysedge_format_stats_with_samples_alloc(&sa, alloc_us, "us", 1);
+    char *jf = lysedge_format_stats_with_samples_alloc(&sf, free_us, "us", 1);
 
-    char out[900];
-    snprintf(
-        out, sizeof(out),
-        "{\"suite\":\"alloc_latency\",\"region\":\"%s\",\"block_bytes\":%u,"
-        "\"failures\":%u,\"free_before\":%u,\"free_after\":%u,\"leak_bytes\":%lld,"
-        "\"malloc_us\":%s,\"free_us\":%s}",
-        region, (unsigned)blk_size, (unsigned)failures,
-        (unsigned)before, (unsigned)after, (long long)((int64_t)before - (int64_t)after),
-        ja, jf);
-    lysedge_emit("bench_result", "measured", out);
+    if (ja && jf) {
+        size_t out_cap = strlen(ja) + strlen(jf) + 420;
+        char *out = (char *)malloc(out_cap);
+        if (out) {
+            snprintf(
+                out, out_cap,
+                "{\"suite\":\"alloc_latency\",\"region\":\"%s\",\"block_bytes\":%u,"
+                "\"failures\":%u,\"free_before\":%u,\"free_after\":%u,\"leak_bytes\":%lld,"
+                "\"malloc_us\":%s,\"free_us\":%s}",
+                region, (unsigned)blk_size, (unsigned)failures,
+                (unsigned)before, (unsigned)after, (long long)((int64_t)before - (int64_t)after),
+                ja, jf);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+    }
 
+    free(ja);
+    free(jf);
     free(alloc_us);
     free(free_us);
 }

@@ -161,7 +161,9 @@ void bench_run_sustained(uint32_t duration_sec)
             (unsigned long)scrub_passes, (unsigned long)psram_errors,
             (unsigned)fs, (unsigned)fp);
         lysedge_emit("sustained_sample", "measured", sbuf);
+        vTaskDelay(pdMS_TO_TICKS(15));
         lysedge_hw_emit_telemetry();
+        vTaskDelay(pdMS_TO_TICKS(15));
     }
 
     s_sustained_stop = true;

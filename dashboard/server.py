@@ -140,7 +140,11 @@ class LysEdgeHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "body_exceeds_16mb"})
             return
         payload = self.rfile.read(clen)
-        stats = self.server.db.ingest_jsonl_bytes(payload, source="import")
+        try:
+            stats = self.server.db.ingest_jsonl_bytes(payload, source="import")
+        except Exception as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"ingest_failed:{type(exc).__name__}"})
+            return
         self._send_json(HTTPStatus.OK, {"ok": True, "stats": stats})
 
 

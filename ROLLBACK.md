@@ -12,22 +12,39 @@ Stored outside git (mode `0444`) in `/home/lystiger/Backups/lysedge/`:
 - **Preserved slices:** `bootloader_orig_0x0000.bin`, `partitions_orig_0x8000.bin`, `nvs_orig_0x9000.bin`, `otadata_orig_0xe000.bin`, `app0_orig_0x10000.bin`
 - **Metadata & eFuse audit:** `audit_metadata_2026-11-24.json`, `efuse_and_probe_2026-11-24.txt`
 
-## Full 16 MB Byte-Exact Restore (Recommended)
+## Full 16 MB Byte-Exact Restore (Only Supported Procedure)
 
-> **CRITICAL:** Always pass `--flash-mode keep --flash-freq keep --flash-size keep`. Passing `--flash-size 16MB` causes `esptool` to patch the original `4MB / DIO` bootloader header at `0x0000` in memory and break digest verification.
+> **CRITICAL:**
+> 1. Always verify the backup SHA-256 AND the attached device MAC (`10:20:ba:44:a0:ec`) before writing.
+> 2. Always pass `--flash-mode keep --flash-freq keep --flash-size keep` with pinned `esptool==5.7.0`. Passing `--flash-size 16MB` causes `esptool` to patch the original `4MB / DIO` bootloader header at `0x0000` in memory and break digest verification.
+> 3. Do NOT attempt partial slice-only restores: ESP-IDF images are larger than the original Arduino slices and leave residual bytes across intermediate sectors. Always restore the full 16 MB image verbatim.
+
+Or run the verified script directly:
+
+```bash
+./scripts/rollback.sh /dev/ttyACM0
+```
+
+Manual step-by-step equivalent:
 
 ```bash
 # 1. Verify backup SHA-256 before writing anything
 (cd /home/lystiger/Backups/lysedge && sha256sum -c esp32s3_1020ba44a0ec_16mb_2026-11-24.bin.sha256)
 
-# 2. Write complete 16 MB backup verbatim to flash
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
-  --before default-reset --after no-reset \
+# 2. Verify target device MAC matches audited ESP32-S3 (10:20:ba:44:a0:ec)
+python3 scripts/flash_preflight.py \
+  --backup /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin \
+  --port /dev/ttyACM0 \
+  --check-mac-only
+
+# 3. Write complete 16 MB backup verbatim to flash
+uvx --from esptool==5.7.0 esptool --chip esp32s3 -p /dev/ttyACM0 \
+  --before no-reset --after no-reset \
   write-flash --flash-mode keep --flash-freq keep --flash-size keep \
   0x0 /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin
 
-# 3. Verify on-chip flash MD5 matches the backup verbatim, then hard-reset
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
+# 4. Verify on-chip flash MD5 matches the backup verbatim, then hard-reset
+uvx --from esptool==5.7.0 esptool --chip esp32s3 -p /dev/ttyACM0 \
   --before no-reset --after hard-reset \
   verify-flash --flash-mode keep --flash-freq keep --flash-size keep \
   0x0 /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin
@@ -35,7 +52,7 @@ uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
 
 ## Post-Rollback Smoke Verification
 
-After step 3 completes and the board resets, confirm the original Arduino firmware resumes streaming chip temperature over `/dev/ttyACM0`:
+After step 4 completes and the board resets, confirm the original Arduino firmware resumes streaming chip temperature over `/dev/ttyACM0`:
 
 ```bash
 python3 -c '
@@ -53,27 +70,3 @@ print(buf.decode("utf-8", errors="replace"))
 ```
 
 Expected output: repeated lines of `Chip Temp: XX.XX °C`.
-
-## Fast Partial Restore (Optional)
-
-If only `0x000000–0x810000` was written and you want to avoid flashing 8+ MB of erased `0xFF` tail:
-
-```bash
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
-  --before default-reset --after no-reset \
-  erase-region 0x150000 0x6c0000
-
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
-  --before no-reset --after no-reset \
-  write-flash --flash-mode keep --flash-freq keep --flash-size keep \
-  0x0 /home/lystiger/Backups/lysedge/bootloader_orig_0x0000.bin \
-  0x8000 /home/lystiger/Backups/lysedge/partitions_orig_0x8000.bin \
-  0x9000 /home/lystiger/Backups/lysedge/nvs_orig_0x9000.bin \
-  0xe000 /home/lystiger/Backups/lysedge/otadata_orig_0xe000.bin \
-  0x10000 /home/lystiger/Backups/lysedge/app0_orig_0x10000.bin
-
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 \
-  --before no-reset --after hard-reset \
-  verify-flash --flash-mode keep --flash-freq keep --flash-size keep \
-  0x0 /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin
-```

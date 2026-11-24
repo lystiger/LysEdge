@@ -52,20 +52,15 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
     size_t sram_b = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     size_t psram_b = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
 
-    // Derive power-of-two symmetric exponents from exact trained CNN layer ranges.
-    // ReLU layers in TFLite have zero_point=-128 -> real range [0, 255 * scale].
-    // Output logits have zero_point=-26 -> max |real| = 153 * scale.
-    int in_exp  = choose_symm_exp(1.0f);                   // -7 -> scale 1/128
+    // Power-of-two symmetric exponents aligned to full 8-bit dynamic range:
+    // Input is in [-1, 1] with CNN_IN_SCALE=2/255 (~1/128) -> in_exp=-7 preserves full 8-bit input precision.
+    int in_exp  = -7;                                      // scale 1/128 (full [-1, +1] precision)
     int c1_exp  = choose_symm_exp(255.0f * CNN_C1_SCALE);  // -5 -> scale 1/32
     int dw2_exp = choose_symm_exp(255.0f * CNN_DW2_SCALE); // -3 -> scale 1/8
     int pw3_exp = choose_symm_exp(255.0f * CNN_PW3_SCALE); // -3 -> scale 1/8
     int out_exp = choose_symm_exp(153.0f * CNN_OUT_SCALE); // -3 -> scale 1/8
 
-    // Pack weights to exact ESP-DL v3 TIE728 S8 memory layouts:
-    //   - Conv1 (OC=8 < 16 -> n_div_x=0, n_remainder=8): OHWI [OC, KH, KW, IC]
-    //   - DWConv2 (C=8 < 16 -> c_remainder=8, group=8):  HWC  [KH, KW, 1, C]
-    //   - PWConv3 (OC=16 -> n_div_x=1, n_remainder=0):   HWIO [1, 1, IC, 16]
-    //   - FC/Gemm (OC=4 < 16 -> n_div_x=0, n_remainder=4): OI [OC, IC] with shape {1, 1, 16, 4}
+    // Conv1 (OC=8 < 16 -> n_div_x=0, n_remainder=8): OHWI [OC, KH, KW, IC]
     float max_w1 = 0.0f;
     for (int o = 0; o < 8; o++)
         for (int i = 0; i < 9; i++) {
@@ -122,24 +117,24 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
         }
     }
 
-    // FC/Gemm (OC=4 < 16 -> n_remainder=4): OI layout [4, 16] with shape {1, 1, 16, 4}
+    // FC/Gemm (OC=4 < 16 -> n_remainder=4): OI layout [4, 16] with exact per-channel scales cnn_fc_w_scales[o]
     float max_fc = 0.0f;
-    for (int i = 0; i < 64; i++) {
-        float v = std::fabs((float)cnn_fc_w[i] * cnn_fc_w_scale);
-        if (v > max_fc) max_fc = v;
-    }
+    for (int o = 0; o < 4; o++)
+        for (int c = 0; c < 16; c++) {
+            float v = std::fabs((float)cnn_fc_w[o * 16 + c] * cnn_fc_w_scales[o]);
+            if (v > max_fc) max_fc = v;
+        }
     int wfc_exp = choose_symm_exp(max_fc);
     int8_t wfc_oi[4 * 16];
     int32_t bfc_q[4];
     for (int o = 0; o < 4; o++) {
-        bfc_q[o] = quant_i32_pow2((float)cnn_fc_b[o] * CNN_AVG4_SCALE * cnn_fc_w_scale, pw3_exp + wfc_exp);
+        bfc_q[o] = quant_i32_pow2((float)cnn_fc_b[o] * CNN_AVG4_SCALE * cnn_fc_w_scales[o], pw3_exp + wfc_exp);
         for (int c = 0; c < 16; c++) {
-            float wf = (float)cnn_fc_w[o * 16 + c] * cnn_fc_w_scale;
+            float wf = (float)cnn_fc_w[o * 16 + c] * cnn_fc_w_scales[o];
             wfc_oi[o * 16 + c] = quant_i8_pow2(wf, wfc_exp);
         }
     }
 
-    // Build ModelContext with official ESP-DL v3 TensorBase & Module instances
     dl::ModelContext ctx;
     auto *t_in   = new dl::TensorBase({1, 16, 16, 1}, nullptr, in_exp,  dl::DATA_TYPE_INT8, true, caps);
     auto *t_c1   = new dl::TensorBase({1, 14, 14, 8}, nullptr, c1_exp,  dl::DATA_TYPE_INT8, true, caps);
@@ -200,7 +195,6 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
     m_fc.m_outputs_index = {idx_out};
 
     auto forward_once = [&](int vec_idx) {
-        // Re-quantize deterministic input vector from TFLite asymmetric INT8 -> ESP-DL symmetric INT8
         const int8_t *src = &lysedge_cnn_inputs[vec_idx * LYSEDGE_CNN_INPUT_LEN];
         int8_t *dst = (int8_t *)t_in->get_element_ptr();
         for (int i = 0; i < LYSEDGE_CNN_INPUT_LEN; i++) {
@@ -220,8 +214,7 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
     size_t sram_used = sram_b > sram_a ? sram_b - sram_a : 0;
     size_t psram_used = psram_b > psram_a ? psram_b - psram_a : 0;
 
-    // 1. Evaluate all 20 deterministic test vectors
-    char vec_buf[2400];
+    char vec_buf[2600];
     size_t vpos = 0;
     vpos += snprintf(vec_buf + vpos, sizeof(vec_buf) - vpos, "[");
     int class_correct = 0;
@@ -232,7 +225,6 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
         int argmax = 0;
         for (int k = 1; k < 4; k++) if (o[k] > o[argmax]) argmax = k;
         if (v < 16 && argmax == lysedge_cnn_labels[v]) class_correct++;
-        // Map ESP-DL symmetric dequantized logits into TFLite INT8 scale for direct comparability
         int q_equiv[4];
         for (int k = 0; k < 4; k++) {
             float fl = (float)o[k] * out_scale_dl;
@@ -248,7 +240,6 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
     }
     snprintf(vec_buf + vpos, sizeof(vec_buf) - vpos, "]");
 
-    // 2. Timed latency (excluding input requantization so runtime compute is measured cleanly; also pre-fill)
     const size_t warmup_n = 5;
     const size_t n = 50;
     double samples_us[50];
@@ -273,27 +264,30 @@ static void run_espdl_suite(const char *placement, uint32_t caps)
     lysedge_stats_t st;
     lysedge_compute_stats(samples_us, n, warmup_n, &st);
     lysedge_hw_set_last_inference_ms(st.p50 / 1000.0, true);
-    char jst[256];
-    lysedge_format_stats_json(jst, sizeof(jst), &st, "us");
+    char *jst = lysedge_format_stats_with_samples_alloc(&st, samples_us, "us", 1);
 
-    char *out_j = (char *)malloc(3800);
-    if (out_j) {
-        snprintf(
-            out_j, 3800,
-            "{\"model\":\"lysedge_cnn_v1\",\"framework\":\"esp_dl_v3\","
-            "\"variant\":\"symm_pow2_pie_s3_%s\",\"quant_scheme\":\"symmetric_pow2_int8\","
-            "\"exponents\":{\"in\":%d,\"c1\":%d,\"dw2\":%d,\"pw3\":%d,\"out\":%d,\"w1\":%d,\"w2\":%d,\"w3\":%d,\"wfc\":%d},"
-            "\"model_sha256\":\"%s\",\"vectors_sha256\":\"%s\","
-            "\"class_16_correct\":%d,\"num_vectors\":%d,"
-            "\"memory\":{\"sram_alloc_bytes\":%u,\"psram_alloc_bytes\":%u},"
-            "\"latency_us\":%s,\"vectors\":%s}",
-            placement, in_exp, c1_exp, dw2_exp, pw3_exp, out_exp, w1_exp, w2_exp, w3_exp, wfc_exp,
-            LYSEDGE_CNN_MODEL_SHA256, LYSEDGE_CNN_VECTORS_SHA256,
-            class_correct, LYSEDGE_CNN_NUM_VECTORS,
-            (unsigned)sram_used, (unsigned)psram_used,
-            jst, vec_buf);
-        lysedge_emit("tinyml_result", "measured", out_j);
-        free(out_j);
+    if (jst) {
+        size_t cap = strlen(jst) + strlen(vec_buf) + 900;
+        char *out_j = (char *)malloc(cap);
+        if (out_j) {
+            snprintf(
+                out_j, cap,
+                "{\"model\":\"lysedge_cnn_v1\",\"framework\":\"esp_dl_v3\","
+                "\"variant\":\"symm_pow2_pie_s3_%s\",\"quant_scheme\":\"symmetric_pow2_int8\","
+                "\"exponents\":{\"in\":%d,\"c1\":%d,\"dw2\":%d,\"pw3\":%d,\"out\":%d,\"w1\":%d,\"w2\":%d,\"w3\":%d,\"wfc\":%d},"
+                "\"model_sha256\":\"%s\",\"vectors_sha256\":\"%s\","
+                "\"class_16_correct\":%d,\"num_vectors\":%d,"
+                "\"memory\":{\"sram_alloc_bytes\":%u,\"psram_alloc_bytes\":%u},"
+                "\"latency_us\":%s,\"vectors\":%s}",
+                placement, in_exp, c1_exp, dw2_exp, pw3_exp, out_exp, w1_exp, w2_exp, w3_exp, wfc_exp,
+                LYSEDGE_CNN_MODEL_SHA256, LYSEDGE_CNN_VECTORS_SHA256,
+                class_correct, LYSEDGE_CNN_NUM_VECTORS,
+                (unsigned)sram_used, (unsigned)psram_used,
+                jst, vec_buf);
+            lysedge_emit("tinyml_result", "measured", out_j);
+            free(out_j);
+        }
+        free(jst);
     }
 }
 
@@ -313,7 +307,7 @@ extern "C" void app_main(void)
     lysedge_hw_init();
 
     usb_serial_jtag_driver_config_t usb_cfg = {
-        .tx_buffer_size = 4096,
+        .tx_buffer_size = 16384,
         .rx_buffer_size = 1024,
     };
     usb_serial_jtag_driver_install(&usb_cfg);

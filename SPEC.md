@@ -1,6 +1,6 @@
 # LysEdge — ESP32-S3 Hardware and AI Benchmark Specification
 
-**Status:** Drafted from agreed Grill Round 1 (`brief.md` P1–P8, `decisions.md` ADR-001–ADR-006) — Approved by Lystiger (`2026-11-24`: *"the host dashboard ref can be seen at downloads/screenesp32.png, other agreed. let's run"*)  
+**Status:** Drafted from agreed Grill Round 1 (`brief.md` P1–P8, `decisions.md` ADR-001–ADR-007) — Approved by Lystiger (`2026-11-24`; ADR-007 post-TEST Round 1 amendment approved `2026-11-24 19:23`)  
 **Target repository:** `~/Projects/products/LysEdge` (branch `feat/lysedge-v1` from `main`)  
 **PRETEST/TEST records:** `~/Projects/agent-stack/LysStack/projects/lysedge/`  
 **Holdouts (outside DEV tree):** `~/Work/holdouts/lysedge/`
@@ -67,7 +67,7 @@ Every structured telemetry frame emitted over USB-Serial/JTAG (`/dev/ttyACM0`, n
 - **Framing & loss handling:** Collector enforces a 64 KB max line buffer, validates `|crc32_hex8` against `zlib.crc32(json_bytes)`, drops malformed/partial/non-UTF-8 lines without crashing, detects `seq` gaps or `boot_id` resets, and marks a run `complete: true` ONLY upon receiving a valid `run_complete` frame for that `boot_id` + `run_id`.
 - **Required metadata frame (`hw_info`):** chip model/revision, core count, CPU MHz, flash size/mode/freq/JEDEC ID, PSRAM size/mode/speed, physical internal SRAM (`512 KB` architectural spec, labeled `theoretical`/`spec`) vs runtime allocatable internal heap (`heap_caps_get_total_size(MALLOC_CAP_INTERNAL)`, `measured`), data cache size/line size, IDF version, app version/git hash, compiler version, compiler optimization flags, partition table summary, memory placement summary.
 - **Required periodic utilization frame (`telemetry`, ~1 Hz during idle & sustained runs):** `core0_pct`, `core1_pct`, `psram_used_bytes`, `psram_total_bytes`, `sram_used_bytes`, `sram_total_bytes`, `flash_used_bytes`, `flash_total_bytes`, `temp_c`, `wifi_state`, `last_inference_ms` (`null` when no inference has run — never fake `0`).
-- **Required statistical summary object (`stats`):** `{ "n": int, "warmup_n": int, "unit": str, "method": "linear_r7_sample_stddev", "min": float, "p50": float, "p95": float, "p99": float, "max": float, "mean": float, "stddev": float }` using linear interpolation (`R-7`, matching `numpy.percentile(..., method="linear")`) and sample standard deviation (`ddof=1`).
+- **Required statistical summary object (`stats`):** `{ "n": int, "warmup_n": int, "unit": str, "method": "linear_r7_sample_stddev", "min": float, "p50": float, "p95": float, "p99": float, "max": float, "mean": float, "stddev": float, "samples": [float, ...] }` using linear interpolation (`R-7`, matching `numpy.percentile(..., method="linear")`), sample standard deviation (`ddof=1`), and retained raw per-iteration sample array `samples` for independent recomputation.
 - **Interactive USB serial commands:** `info`, `psram_test`, `bench all`, `bench coremark`, `bench mem`, `bench alloc`, `bench gemm`, `bench rtos`, `bench radio`, `bench sustained [sec]`, `tinyml`, `transformer`, `telemetry on|off`.
 
 ### 4.3 Phase 1 — Hardware Discovery & Memory Integrity
@@ -110,7 +110,7 @@ All timings use `esp_timer_get_time()` (1 us resolution) or Xtensa `CCOUNT` (`es
    - **Per-runtime accuracy & timing contract (`warmup_n = 5`, `n = 50` timed inferences + full 20-vector accuracy sweep):**
      1. **`esp-nn` direct kernels (`esp_nn_*_ansi` vs `esp_nn_*_s3`):** Exact `0` max abs error between ANSI and S3 PIE SIMD kernels across every layer.
      2. **`esp-tflite-micro` (`tflm_ref` with `CONFIG_NN_ANSI_C=y` vs `tflm_espnn` with S3 PIE SIMD):** Exact `0` max abs error (`<= 1` LSB max tolerance if rounding differs, reported explicitly) against independent `tf.lite.Interpreter` oracle across all 20 vectors, 100% argmax parity, latency percentiles, SRAM/PSRAM tensor arena bytes, and binary flash size.
-     3. **`esp-dl` (`espressif/esp-dl` v3):** Executes the equivalent quantized INT8 model on all 20 vectors; reports exact per-vector outputs, max abs error vs Python oracle (declared tolerance: `<= 2` LSB if `esp-dl` power-of-two shift quantization differs from TFLM multiplier quantization, with exact quant error documented; `0` mismatch between `esp-dl` and its own integer reference!), argmax parity, latency percentiles, SRAM/PSRAM peak bytes, and binary flash size.
+     3. **`esp-dl` (`espressif/esp-dl` v3):** Executes the equivalent quantized INT8 model (`QUANT_TYPE_SYMM_8BIT`, symmetric power-of-two exponents) on all 20 vectors; reports exact per-vector outputs, max abs error vs the frozen asymmetric TFLite oracle (declared cross-quantization tolerance per ADR-007: **`<= 4` LSB** max across all 80 logits with **`20/20` argmax parity** and `16/16` class accuracy, AND exact **`0` LSB** mismatch between `esp-dl` and its own independent Python symmetric power-of-two integer reference!), latency percentiles, SRAM/PSRAM peak bytes, and binary flash size.
 2. **Miniature INT8 Transformer Encoder Block (separate investigation):**
    - Frozen architecture: `seq_len = 16`, `d_model = 32`, `n_heads = 2` (`d_head = 16`), `d_ff = 64` — full encoder block including INT8 Q/K/V/O linear projections, integer scaled dot-product attention with deterministic fixed-point softmax LUT, residual add + integer LayerNorm, and INT8 2-layer FFN with ReLU.
    - Tested on `10` deterministic input matrices (6 varied token patterns + equal-logit, dominant-logit, zero-variance LayerNorm, and INT8 saturation boundaries), verified against an independently implemented Python integer oracle (`max_abs_err == 0` exact parity for BOTH scalar C reference AND ESP32-S3 PIE SIMD implementation!).
@@ -132,8 +132,8 @@ All timings use `esp_timer_get_time()` (1 us resolution) or Xtensa `CCOUNT` (`es
 
 | ID | Criterion | Verification Proof |
 |---|---|---|
-| **AC-01** | Phase 0 full 16 MB flash backup exists read-only, SHA-256 recorded and verified via dual readback and on-chip `verify-flash --flash-size keep`, with original partition table, bootloader, NVS, otadata, and metadata preserved. | Checksum verify + Phase 0 logs |
-| **AC-02** | Zero eFuse modifications (`espefuse summary` post-project matches Phase 0 pre-project security/calibration/VDD eFuses), sector-level preflight protects `[0x9000, 0x10000)` and validates MAC `10:20:ba:44:a0:ec`, and zero GPIO33–37 or unverified display GPIO usage exists in source. | Post-flash `espefuse` diff + preflight synthetic tests + static source audit |
+| **AC-01** | Phase 0 full 16 MB flash backup exists read-only (`0444`), exact size `16,777,216` B, SHA-256 & MD5 verified, original partition table, bootloader, NVS, otadata, and app0 slices byte-matched against backup, and Phase 0 probe/metadata retained (`audit_metadata_2026-11-24.json` per ADR-007). | Checksum verify + byte-matched slice audit + Phase 0 metadata |
+| **AC-02** | Zero eFuse modifications (`espefuse summary` post-project matches Phase 0 pre-project security/calibration/VDD eFuses), sector-level preflight protects `[0x9000, 0x10000)`, enforces partition bounds (`app0 <= 4 MiB`), validates MAC `10:20:ba:44:a0:ec` before EVERY flash/rollback write, retains post-flash and post-runtime NVS calibration readback proof (`evidence/nvs_cal_preservation.json`), and zero GPIO33–37 or unverified display GPIO usage exists in source. | Post-flash `espefuse` diff + NVS binary readbacks + preflight synthetic tests + static source audit |
 | **AC-03** | ESP-IDF `v5.5.3` firmware builds cleanly in Docker for `esp32s3` with `16MB QIO 80MHz` flash, `8MB OPI PSRAM 80MHz` (no lower-clock fallback), `240MHz` CPU, `USB-Serial/JTAG`, and boots cleanly on `/dev/ttyACM0`. | Build log + live `hw_info` JSON frame |
 | **AC-04** | Runtime hardware discovery distinguishes architectural 512 KB SRAM from runtime allocatable internal heap, confirms 16 MB flash + 8 MB PSRAM initialized, and passes multi-pattern PSRAM integrity testing across a `>= 4 MB` contiguous buffer AND `>= 7 MB` total unique external PSRAM bytes with explicit cache sync (`0` errors, `0` leaked PSRAM bytes). | Live `hw_info` + `psram_test` JSON |
 | **AC-05** | Authentic EEMBC CoreMark runs on physical ESP32-S3 for both 1-core and 2-core configurations (`>= 10.0 s` strictly inside the timed loop each) with valid per-context CRCs and barrier-synchronized dual-core aggregate throughput. | Raw benchmark JSON + host elapsed cross-check |
@@ -171,10 +171,11 @@ python3 ~/Work/holdouts/lysedge/verify_dashboard_ui.py --repo ~/Projects/product
 ### Rollback Procedure (Byte-Exact Restoration)
 ```bash
 (cd /home/lystiger/Backups/lysedge && sha256sum -c esp32s3_1020ba44a0ec_16mb_2026-11-24.bin.sha256)
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 --before default-reset --after no-reset \
+python3 scripts/flash_preflight.py --backup /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin --port /dev/ttyACM0 --check-mac-only
+uvx --from esptool==5.7.0 esptool --chip esp32s3 -p /dev/ttyACM0 --before default-reset --after no-reset \
   write-flash --flash-mode keep --flash-freq keep --flash-size keep \
   0x0 /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin
-uvx --from esptool esptool --chip esp32s3 -p /dev/ttyACM0 --before no-reset --after hard-reset \
+uvx --from esptool==5.7.0 esptool --chip esp32s3 -p /dev/ttyACM0 --before no-reset --after hard-reset \
   verify-flash --flash-mode keep --flash-freq keep --flash-size keep \
   0x0 /home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin
 ```

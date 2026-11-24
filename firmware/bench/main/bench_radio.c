@@ -43,7 +43,7 @@ static void ensure_nvs_and_netif(void)
     }
 }
 
-/* ---- On-chip lwIP TCP loopback (127.0.0.1, explicitly non-OTA) ---- */
+/* ---- On-chip lwIP TCP & UDP loopback (127.0.0.1, explicitly non-OTA) ---- */
 typedef struct {
     int port;
     size_t burst_bytes;
@@ -157,18 +157,139 @@ static void run_lwip_tcp_loopback(void)
     lysedge_stats_t sm, sl;
     lysedge_compute_stats(mbps, completed, warmup_n, &sm);
     lysedge_compute_stats(lat_us, completed, warmup_n, &sl);
-    char jm[256], jl[256];
-    lysedge_format_stats_json(jm, sizeof(jm), &sm, "Mbps");
-    lysedge_format_stats_json(jl, sizeof(jl), &sl, "us");
+    char *jm = lysedge_format_stats_with_samples_alloc(&sm, mbps, "Mbps", 4);
+    char *jl = lysedge_format_stats_with_samples_alloc(&sl, lat_us, "us", 1);
 
-    char out[900];
-    snprintf(
-        out, sizeof(out),
-        "{\"suite\":\"wifi_lwip_loopback\",\"scope\":\"lwip_loopback_non_ota\",\"protocol\":\"tcp\","
-        "\"burst_bytes\":%u,\"throughput_mbps\":%s,\"rtt_us\":%s}",
-        (unsigned)burst, jm, jl);
-    lysedge_emit("bench_result", "measured", out);
+    if (jm && jl) {
+        size_t cap = strlen(jm) + strlen(jl) + 320;
+        char *out = (char *)malloc(cap);
+        if (out) {
+            snprintf(
+                out, cap,
+                "{\"suite\":\"wifi_lwip_loopback\",\"scope\":\"lwip_loopback_non_ota\",\"protocol\":\"tcp\","
+                "\"burst_bytes\":%u,\"throughput_mbps\":%s,\"rtt_us\":%s}",
+                (unsigned)burst, jm, jl);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+    }
+    free(jm);
+    free(jl);
+    free(mbps);
+    free(lat_us);
+}
 
+static void udp_loopback_srv(void *arg)
+{
+    lwip_srv_arg_t *a = (lwip_srv_arg_t *)arg;
+    int srv = socket(AF_INET, SOCK_DGRAM, 0);
+    struct timeval tv = {.tv_sec = 2, .tv_usec = 0};
+    setsockopt(srv, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    struct sockaddr_in addr = {
+        .sin_family = AF_INET,
+        .sin_port = htons((uint16_t)a->port),
+        .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+    };
+    if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
+        a->ok = false;
+        close(srv);
+        xSemaphoreGive(a->ready);
+        xSemaphoreGive(a->done);
+        vTaskDelete(NULL);
+        return;
+    }
+    a->ok = true;
+    xSemaphoreGive(a->ready);
+
+    uint8_t *rx = (uint8_t *)malloc(a->burst_bytes);
+    if (rx) {
+        for (int b = 0; b < a->bursts; b++) {
+            struct sockaddr_in peer = {0};
+            socklen_t plen = sizeof(peer);
+            ssize_t r = recvfrom(srv, rx, a->burst_bytes, 0, (struct sockaddr *)&peer, &plen);
+            if (r <= 0) break;
+            uint8_t ack = 0x5A;
+            sendto(srv, &ack, 1, 0, (struct sockaddr *)&peer, plen);
+        }
+        free(rx);
+    }
+    close(srv);
+    xSemaphoreGive(a->done);
+    vTaskDelete(NULL);
+}
+
+static void run_lwip_udp_loopback(void)
+{
+    const size_t warmup_n = 3;
+    const size_t n = 30;
+    const size_t dgram = 1472; /* standard IPv4 MTU-clean UDP payload */
+    lwip_srv_arg_t sa = {
+        .port = 18082,
+        .burst_bytes = dgram,
+        .bursts = (int)(warmup_n + n),
+        .ready = xSemaphoreCreateBinary(),
+        .done = xSemaphoreCreateBinary(),
+        .ok = false,
+    };
+    xTaskCreatePinnedToCore(udp_loopback_srv, "udp_lo_srv", 4096, &sa, 6, NULL, 1);
+    xSemaphoreTake(sa.ready, portMAX_DELAY);
+
+    double *mbps = (double *)malloc(n * sizeof(double));
+    double *lat_us = (double *)malloc(n * sizeof(double));
+    size_t completed = 0;
+
+    if (sa.ok) {
+        int sock = socket(AF_INET, SOCK_DGRAM, 0);
+        struct timeval tv = {.tv_sec = 1, .tv_usec = 0};
+        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        struct sockaddr_in dst = {
+            .sin_family = AF_INET,
+            .sin_port = htons((uint16_t)sa.port),
+            .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+        };
+        uint8_t *tx = (uint8_t *)malloc(dgram);
+        memset(tx, 0xA5, dgram);
+        for (size_t i = 0; i < warmup_n + n; i++) {
+            int64_t t0 = esp_timer_get_time();
+            ssize_t w = sendto(sock, tx, dgram, 0, (struct sockaddr *)&dst, sizeof(dst));
+            uint8_t ack = 0;
+            ssize_t r = recvfrom(sock, &ack, 1, 0, NULL, NULL);
+            int64_t t1 = esp_timer_get_time();
+            if (w == (ssize_t)dgram && r == 1 && i >= warmup_n) {
+                double dt_us = (double)(t1 - t0);
+                lat_us[completed] = dt_us;
+                mbps[completed] = (dt_us > 0.0) ? (((double)dgram * 8.0) / dt_us) : 0.0;
+                completed++;
+            }
+        }
+        free(tx);
+        close(sock);
+    }
+    xSemaphoreTake(sa.done, portMAX_DELAY);
+    vSemaphoreDelete(sa.ready);
+    vSemaphoreDelete(sa.done);
+
+    lysedge_stats_t sm, sl;
+    lysedge_compute_stats(mbps, completed, warmup_n, &sm);
+    lysedge_compute_stats(lat_us, completed, warmup_n, &sl);
+    char *jm = lysedge_format_stats_with_samples_alloc(&sm, mbps, "Mbps", 4);
+    char *jl = lysedge_format_stats_with_samples_alloc(&sl, lat_us, "us", 1);
+
+    if (jm && jl) {
+        size_t cap = strlen(jm) + strlen(jl) + 320;
+        char *out = (char *)malloc(cap);
+        if (out) {
+            snprintf(
+                out, cap,
+                "{\"suite\":\"wifi_lwip_loopback\",\"scope\":\"lwip_loopback_non_ota\",\"protocol\":\"udp\","
+                "\"burst_bytes\":%u,\"throughput_mbps\":%s,\"rtt_us\":%s}",
+                (unsigned)dgram, jm, jl);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+    }
+    free(jm);
+    free(jl);
     free(mbps);
     free(lat_us);
 }
@@ -204,7 +325,6 @@ static void run_wifi_bench(void)
     int8_t tx_pwr_qdbm = 0;
     esp_wifi_get_max_tx_power(&tx_pwr_qdbm);
 
-    /* Emit SoftAP ready so host collector can perform fresh beacon scan without disconnecting wlp2s0 */
     char ap_json[384];
     snprintf(
         ap_json, sizeof(ap_json),
@@ -263,20 +383,26 @@ static void run_wifi_bench(void)
 
     lysedge_stats_t s_scan;
     lysedge_compute_stats(scan_ms, n_scans, 0, &s_scan);
-    char jscan[256];
-    lysedge_format_stats_json(jscan, sizeof(jscan), &s_scan, "ms");
+    char *jscan = lysedge_format_stats_with_samples_alloc(&s_scan, scan_ms, "ms", 3);
+    if (jscan) {
+        size_t cap = strlen(jscan) + 320;
+        char *scan_out = (char *)malloc(cap);
+        if (scan_out) {
+            snprintf(
+                scan_out, cap,
+                "{\"suite\":\"wifi_sta_scan\",\"scope\":\"ota_active_scan\",\"third_party_ids_redacted\":true,"
+                "\"mean_aps_found\":%.2f,\"unique_channels_seen\":%d,\"strongest_rssi_dbm\":%d,"
+                "\"scan_latency_ms\":%s}",
+                mean_aps, unique_channels, best_rssi, jscan);
+            lysedge_emit("bench_result", "measured", scan_out);
+            free(scan_out);
+        }
+        free(jscan);
+    }
 
-    char scan_out[768];
-    snprintf(
-        scan_out, sizeof(scan_out),
-        "{\"suite\":\"wifi_sta_scan\",\"scope\":\"ota_active_scan\",\"third_party_ids_redacted\":true,"
-        "\"mean_aps_found\":%.2f,\"unique_channels_seen\":%d,\"strongest_rssi_dbm\":%d,"
-        "\"scan_latency_ms\":%s}",
-        mean_aps, unique_channels, best_rssi, jscan);
-    lysedge_emit("bench_result", "measured", scan_out);
-
-    /* Hold SoftAP beacon live for host scan window while also running lwIP loopback */
+    /* Hold SoftAP beacon live for host scan window while running lwIP TCP + UDP loopback */
     run_lwip_tcp_loopback();
+    run_lwip_udp_loopback();
     vTaskDelay(pdMS_TO_TICKS(6000));
 
     esp_wifi_stop();
@@ -396,12 +522,12 @@ static void run_ble_bench(void)
             vTaskDelay(pdMS_TO_TICKS(20));
         }
 
-        /* Measure local mbuf notification packet preparation overhead (explicitly non-OTA) */
-        const size_t n_mb = 100;
-        double mb_us[100];
+        /* 1. Local 244B mbuf notification packet preparation */
+        const size_t n_local = 100;
+        double mb_us[100], chr_upd_us[100], notify_api_us[100];
         uint8_t payload[244];
         memset(payload, 0x3C, sizeof(payload));
-        for (size_t i = 0; i < n_mb; i++) {
+        for (size_t i = 0; i < n_local; i++) {
             int64_t m0 = esp_timer_get_time();
             struct os_mbuf *om = ble_hs_mbuf_from_flat(payload, sizeof(payload));
             if (om) os_mbuf_free_chain(om);
@@ -409,24 +535,56 @@ static void run_ble_bench(void)
             mb_us[i] = (double)(m1 - m0);
         }
 
-        lysedge_stats_t s_st, s_sp, s_mb;
+        /* 2. Real NimBLE GATT notification dispatch APIs (non-OTA, 0 connected peers):
+         *    - ble_gatts_chr_updated(val_handle): exercises GATT server CCCD scan/notify dispatch
+         *    - ble_gatts_notify_custom(BLE_HS_CONN_HANDLE_NONE, val_handle, om):
+         *      exercises ATT client notify path & consumes/frees om internally, returning BLE_HS_ENOTCONN */
+        int last_notify_rc = 0;
+        for (size_t i = 0; i < n_local; i++) {
+            int64_t c0 = esp_timer_get_time();
+            ble_gatts_chr_updated(s_gatt_val_handle);
+            int64_t c1 = esp_timer_get_time();
+            chr_upd_us[i] = (double)(c1 - c0);
+
+            struct os_mbuf *om = ble_hs_mbuf_from_flat(payload, sizeof(payload));
+            int64_t n0 = esp_timer_get_time();
+            last_notify_rc = ble_gatts_notify_custom(BLE_HS_CONN_HANDLE_NONE, s_gatt_val_handle, om);
+            int64_t n1 = esp_timer_get_time();
+            notify_api_us[i] = (double)(n1 - n0);
+        }
+
+        lysedge_stats_t s_st, s_sp, s_mb, s_cu, s_nc;
         lysedge_compute_stats(adv_start_us, adv_ok, 0, &s_st);
         lysedge_compute_stats(adv_stop_us, adv_ok, 0, &s_sp);
-        lysedge_compute_stats(mb_us, n_mb, 0, &s_mb);
-        char jst[256], jsp[256], jmb[256];
-        lysedge_format_stats_json(jst, sizeof(jst), &s_st, "us");
-        lysedge_format_stats_json(jsp, sizeof(jsp), &s_sp, "us");
-        lysedge_format_stats_json(jmb, sizeof(jmb), &s_mb, "us");
+        lysedge_compute_stats(mb_us, n_local, 0, &s_mb);
+        lysedge_compute_stats(chr_upd_us, n_local, 0, &s_cu);
+        lysedge_compute_stats(notify_api_us, n_local, 0, &s_nc);
 
-        char out[1200];
-        snprintf(
-            out, sizeof(out),
-            "{\"suite\":\"ble_nimble\",\"scope\":\"local_stack_and_adv_tx\","
-            "\"synced\":true,\"init_sync_ms\":%.3f,\"gatt_val_handle\":%u,"
-            "\"adv_cycles_ok\":%u,\"adv_start_us\":%s,\"adv_stop_us\":%s,"
-            "\"mbuf_244b_prep_us\":%s}",
-            init_ms, (unsigned)s_gatt_val_handle, (unsigned)adv_ok, jst, jsp, jmb);
-        lysedge_emit("bench_result", "measured", out);
+        char *jst = lysedge_format_stats_with_samples_alloc(&s_st, adv_start_us, "us", 1);
+        char *jsp = lysedge_format_stats_with_samples_alloc(&s_sp, adv_stop_us, "us", 1);
+        char *jmb = lysedge_format_stats_with_samples_alloc(&s_mb, mb_us, "us", 1);
+        char *jcu = lysedge_format_stats_with_samples_alloc(&s_cu, chr_upd_us, "us", 1);
+        char *jnc = lysedge_format_stats_with_samples_alloc(&s_nc, notify_api_us, "us", 1);
+
+        if (jst && jsp && jmb && jcu && jnc) {
+            size_t cap = strlen(jst) + strlen(jsp) + strlen(jmb) + strlen(jcu) + strlen(jnc) + 600;
+            char *out = (char *)malloc(cap);
+            if (out) {
+                snprintf(
+                    out, cap,
+                    "{\"suite\":\"ble_nimble\",\"scope\":\"local_stack_non_ota\","
+                    "\"synced\":true,\"init_sync_ms\":%.3f,\"gatt_val_handle\":%u,"
+                    "\"adv_cycles_ok\":%u,\"gatt_notify_custom_rc\":%d,"
+                    "\"gatt_notify_custom_note\":\"BLE_HS_ENOTCONN_expected_with_no_connected_peer\","
+                    "\"adv_start_us\":%s,\"adv_stop_us\":%s,"
+                    "\"mbuf_244b_prep_us\":%s,\"gatt_chr_updated_us\":%s,\"gatt_notify_custom_us\":%s}",
+                    init_ms, (unsigned)s_gatt_val_handle, (unsigned)adv_ok, last_notify_rc,
+                    jst, jsp, jmb, jcu, jnc);
+                lysedge_emit("bench_result", "measured", out);
+                free(out);
+            }
+        }
+        free(jst); free(jsp); free(jmb); free(jcu); free(jnc);
     }
 
     nimble_port_stop();

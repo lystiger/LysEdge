@@ -32,10 +32,19 @@ case "$PROFILE" in
     ;;
 esac
 
-echo "[build.sh] Profile=$PROFILE Image=$IDF_IMAGE Project=$PROJECT_REL BuildDir=$BUILD_DIR"
+# Derive traceable PROJECT_VER from git commit SHA (<= 31 chars for esp_app_desc_t)
+GIT_SHA="$(git -C "$ROOT_DIR" rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"
+if [[ -n "$(git -C "$ROOT_DIR" status --porcelain -- firmware scripts 2>/dev/null || true)" ]]; then
+  PROJECT_VER="${GIT_SHA}-dirty"
+else
+  PROJECT_VER="${GIT_SHA}"
+fi
+
+echo "[build.sh] Profile=$PROFILE ProjectVer=$PROJECT_VER Image=$IDF_IMAGE Project=$PROJECT_REL BuildDir=$BUILD_DIR"
 
 # Safety check: refuse to build if GPIO33-37 are referenced in project firmware source
-if grep -rnE 'GPIO_NUM_(33|34|35|36|37)' "$ROOT_DIR/firmware" \
+if grep -rnE 'GPIO_NUM_(33|34|35|36|37)\b|1ULL\s*<<\s*(33|34|35|36|37)\b|gpio_(set_direction|set_level|reset_pin|config)\s*\([^)]*(33|34|35|36|37)' \
+  "$ROOT_DIR/firmware" \
   --exclude='lysedge_safety.h' \
   --exclude-dir='build' --exclude-dir='build_*' --exclude-dir='managed_components' >/dev/null 2>&1; then
   echo "SAFETY VIOLATION: Forbidden GPIO33-37 reference found in firmware source!" >&2
@@ -48,6 +57,7 @@ docker run --rm \
   -e IDF_COMPONENT_CACHE_PATH=/work/.idf_cache \
   -e LYSEDGE_SDK_DEFAULTS="$SDK_DEFAULTS" \
   -e LYSEDGE_BUILD_DIR="$BUILD_DIR" \
+  -e LYSEDGE_PROJECT_VER="$PROJECT_VER" \
   -v "$ROOT_DIR:/work" \
   -w "/work/$PROJECT_REL" \
   "$IDF_IMAGE" \
@@ -58,7 +68,15 @@ docker run --rm \
     xtensa-esp32s3-elf-gcc --version | head -n 1
     if [[ ! -f "$LYSEDGE_BUILD_DIR/build.ninja" || ! -f "$LYSEDGE_BUILD_DIR/sdkconfig" ]]; then
       rm -f sdkconfig "$LYSEDGE_BUILD_DIR/sdkconfig"
-      idf.py -B "$LYSEDGE_BUILD_DIR" -D "SDKCONFIG=$LYSEDGE_BUILD_DIR/sdkconfig" -D "SDKCONFIG_DEFAULTS=$LYSEDGE_SDK_DEFAULTS" set-target esp32s3
+      idf.py -B "$LYSEDGE_BUILD_DIR" \
+        -D "SDKCONFIG=$LYSEDGE_BUILD_DIR/sdkconfig" \
+        -D "SDKCONFIG_DEFAULTS=$LYSEDGE_SDK_DEFAULTS" \
+        -D "PROJECT_VER=$LYSEDGE_PROJECT_VER" \
+        set-target esp32s3
     fi
-    idf.py -B "$LYSEDGE_BUILD_DIR" -D "SDKCONFIG=$LYSEDGE_BUILD_DIR/sdkconfig" -D "SDKCONFIG_DEFAULTS=$LYSEDGE_SDK_DEFAULTS" build
+    idf.py -B "$LYSEDGE_BUILD_DIR" \
+      -D "SDKCONFIG=$LYSEDGE_BUILD_DIR/sdkconfig" \
+      -D "SDKCONFIG_DEFAULTS=$LYSEDGE_SDK_DEFAULTS" \
+      -D "PROJECT_VER=$LYSEDGE_PROJECT_VER" \
+      build
   '

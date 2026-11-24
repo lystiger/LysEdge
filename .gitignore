@@ -3,7 +3,6 @@
 build/
 build_*/
 managed_components/
-dependencies.lock
 sdkconfig
 sdkconfig.old
 sdkconfig.local

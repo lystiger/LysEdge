@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- **Docker** (pinned image `espressif/idf:v5.5.3`) for reproducible ESP-IDF firmware builds
-- **uv / uvx** (`esptool v5.7.0`, `pyserial`) for host flashing and serial collection
+- **Docker** (pinned image `espressif/idf:v5.5.3`) for reproducible ESP-IDF firmware builds with committed `dependencies.lock` lockfiles and git-SHA `PROJECT_VER` stamping
+- **uv / uvx** (pinned `esptool==5.7.0`, `pyserial`) for host flashing and serial collection
 - **Python 3.12+** (`numpy`, `pytest`) for verification scripts and the local host dashboard
 - **Verified Phase 0 Backup** in `/home/lystiger/Backups/lysedge/`
 

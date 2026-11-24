@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Pre-flight safety validator for LysEdge flashing.
+"""Pre-flight safety validator for LysEdge flashing and rollback.
 
 Enforces:
 1. Immutable Phase 0 backup SHA-256 matches expected digest.
 2. Exact 4 KB sector-aligned write intervals do not overlap protected regions:
    - NVS:     [0x009000, 0x00e000)
    - OTADATA: [0x00e000, 0x010000)
-3. Exact image offsets do not exceed 16 MB flash (0x1000000).
-4. Target device identity (MAC address) matches audited ESP32-S3 (10:20:ba:44:a0:ec).
+3. Exact partition ceiling enforcement (bootloader < 0x8000, partition-table < 0x9000,
+   app0 <= 0x410000 [4 MiB], app1 <= 0x810000 [4 MiB]) and 16 MB flash ceiling (0x1000000).
+4. Target device identity (MAC address) matches audited ESP32-S3 (10:20:ba:44:a0:ec)
+   using pinned esptool==5.7.0.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -23,10 +24,17 @@ from typing import Iterable, Tuple
 
 FLASH_SIZE = 0x1000000
 SECTOR_SIZE = 0x1000
+ESPTOOL_SPEC = "esptool==5.7.0"
 PROTECTED_REGIONS = [
     ("nvs", 0x009000, 0x00E000),
     ("otadata", 0x00E000, 0x010000),
 ]
+PARTITION_CEILINGS = {
+    0x000000: ("bootloader", 0x008000),
+    0x008000: ("partition_table", 0x009000),
+    0x010000: ("app0", 0x410000),
+    0x410000: ("app1", 0x810000),
+}
 EXPECTED_MAC = "10:20:ba:44:a0:ec"
 EXPECTED_BACKUP_SHA256 = "971f83537c45d7fdd34eb9b05d388171f4647ff19a1075595246a933bfc05bd1"
 
@@ -40,7 +48,7 @@ def align_down(value: int, alignment: int = SECTOR_SIZE) -> int:
 
 
 def validate_manifest(entries: Iterable[Tuple[int, int, str]]) -> dict:
-    """Validate (offset, size_bytes, label) write intervals against flash safety rules."""
+    """Validate (offset, size_bytes, label) write intervals against flash & partition safety rules."""
     intervals = []
     errors = []
     for offset, size_bytes, label in entries:
@@ -53,6 +61,12 @@ def validate_manifest(entries: Iterable[Tuple[int, int, str]]) -> dict:
             errors.append(
                 f"{label}: write interval [{sec_start:#x}, {sec_end:#x}) exceeds 16 MB flash ({FLASH_SIZE:#x})"
             )
+        if offset in PARTITION_CEILINGS:
+            part_name, part_end = PARTITION_CEILINGS[offset]
+            if sec_end > part_end:
+                errors.append(
+                    f"{label}: write interval [{sec_start:#x}, {sec_end:#x}) exceeds {part_name} ceiling ({part_end:#x})"
+                )
         for pname, pstart, pend in PROTECTED_REGIONS:
             if sec_start < pend and sec_end > pstart:
                 errors.append(
@@ -70,7 +84,6 @@ def validate_manifest(entries: Iterable[Tuple[int, int, str]]) -> dict:
             }
         )
 
-    # Check pairwise overlap among write entries
     intervals_sorted = sorted(intervals, key=lambda x: x["_start"])
     for a, b in zip(intervals_sorted, intervals_sorted[1:]):
         if a["_end"] > b["_start"]:
@@ -109,10 +122,8 @@ def verify_backup(backup_path: Path, expected_sha256: str = EXPECTED_BACKUP_SHA2
 
 
 def check_device_mac(port: str, expected_mac: str = EXPECTED_MAC) -> dict:
-    # First check udev /dev/serial/by-id symlink if present (non-intrusive),
-    # and confirm via esptool read-mac so a different ESP32-S3 on /dev/ttyACM0 is rejected.
     cmd = [
-        "uvx", "--from", "esptool", "esptool",
+        "uvx", "--from", ESPTOOL_SPEC, "esptool",
         "--chip", "esp32s3", "-p", port,
         "--before", "default-reset", "--after", "no-reset",
         "read-mac",
@@ -122,28 +133,35 @@ def check_device_mac(port: str, expected_mac: str = EXPECTED_MAC) -> dict:
     m = re.search(r"MAC:\s*([0-9a-fA-F:]{17})", out)
     found = m.group(1).lower() if m else None
     ok = (proc.returncode == 0) and (found == expected_mac.lower())
-    return {"ok": ok, "port": port, "detected_mac": found, "expected_mac": expected_mac.lower()}
+    return {"ok": ok, "port": port, "esptool": ESPTOOL_SPEC, "detected_mac": found, "expected_mac": expected_mac.lower()}
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="LysEdge pre-flight flash safety validator")
+    parser = argparse.ArgumentParser(description="LysEdge pre-flight flash/rollback safety validator")
     parser.add_argument("--backup", default="/home/lystiger/Backups/lysedge/esp32s3_1020ba44a0ec_16mb_2026-11-24.bin")
     parser.add_argument("--port", default="/dev/ttyACM0")
     parser.add_argument("--skip-hardware", action="store_true", help="Skip live MAC check (for synthetic tests)")
-    parser.add_argument("--image", action="append", required=True, metavar="OFFSET:PATH", help="Flash image entry")
+    parser.add_argument("--check-mac-only", action="store_true", help="Verify backup SHA-256 and target MAC without partition manifest (for full-image rollback)")
+    parser.add_argument("--image", action="append", default=[], metavar="OFFSET:PATH", help="Flash image entry")
     args = parser.parse_args(argv)
 
-    entries = []
-    for item in args.image:
-        off_s, path_s = item.split(":", 1)
-        off = int(off_s, 0)
-        p = Path(path_s)
-        if not p.is_file():
-            print(json.dumps({"ok": False, "error": f"image missing: {p}"}))
-            return 1
-        entries.append((off, p.stat().st_size, p.name))
+    if not args.check_mac_only and not args.image:
+        parser.error("--image is required unless --check-mac-only is specified")
 
-    manifest_res = validate_manifest(entries)
+    if args.check_mac_only:
+        manifest_res = {"ok": True, "mode": "full_16mb_rollback_identity_only", "intervals": [], "errors": []}
+    else:
+        entries = []
+        for item in args.image:
+            off_s, path_s = item.split(":", 1)
+            off = int(off_s, 0)
+            p = Path(path_s)
+            if not p.is_file():
+                print(json.dumps({"ok": False, "error": f"image missing: {p}"}))
+                return 1
+            entries.append((off, p.stat().st_size, p.name))
+        manifest_res = validate_manifest(entries)
+
     backup_res = verify_backup(Path(args.backup))
     mac_res = {"ok": True, "skipped": True} if args.skip_hardware else check_device_mac(args.port)
 

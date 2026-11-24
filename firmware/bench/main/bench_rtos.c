@@ -5,12 +5,19 @@
 #include "driver/gptimer.h"
 #include "esp_cpu.h"
 #include "esp_private/esp_clk.h"
+#include "esp_rom_sys.h"
+#include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#define RTOS_ALARM_PERIOD_US      2000u   /* Exact 500.0 Hz per SPEC.md §4.4.5 */
+#define RTOS_START_PHASE_OFFSET   373u    /* Non-harmonic phase offset vs 1000 Hz SysTick */
 
 typedef struct {
     TaskHandle_t waiter;
@@ -35,7 +42,8 @@ static bool IRAM_ATTR rtos_timer_isr_cb(gptimer_handle_t timer,
 static volatile bool s_load_stop = false;
 static volatile uint32_t s_load_sink = 0;
 
-static void bg_load_task(void *arg)
+/* Zero-sleep tight saturation loop pinned STRICTLY to Core 1 only. */
+static void core1_saturation_task(void *arg)
 {
     SemaphoreHandle_t done = (SemaphoreHandle_t)arg;
     uint32_t acc = 0x12345678u;
@@ -46,11 +54,28 @@ static void bg_load_task(void *arg)
             if (scratch) scratch[i] = acc;
         }
         s_load_sink = acc;
-        vTaskDelay(1);
     }
     if (scratch) free(scratch);
     xSemaphoreGive(done);
     vTaskDelete(NULL);
+}
+
+static void read_idle_counters(uint32_t *idle0, uint32_t *idle1, uint32_t *total)
+{
+    *idle0 = 0;
+    *idle1 = 0;
+    *total = 0;
+#if CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS && CONFIG_FREERTOS_USE_TRACE_FACILITY
+    UBaseType_t n_tasks = uxTaskGetNumberOfTasks();
+    TaskStatus_t *arr = (TaskStatus_t *)malloc((n_tasks + 6) * sizeof(TaskStatus_t));
+    if (!arr) return;
+    UBaseType_t got = uxTaskGetSystemState(arr, n_tasks + 6, total);
+    for (UBaseType_t i = 0; i < got; i++) {
+        if (strcmp(arr[i].pcTaskName, "IDLE0") == 0) *idle0 = arr[i].ulRunTimeCounter;
+        else if (strcmp(arr[i].pcTaskName, "IDLE1") == 0) *idle1 = arr[i].ulRunTimeCounter;
+    }
+    free(arr);
+#endif
 }
 
 typedef struct {
@@ -71,7 +96,7 @@ static void rtos_measure_core0_task(void *arg)
         .isr_core = 0,
     };
 
-    /* Create gptimer ON CORE 0 so ISR executes on Core 0 (same CCOUNT domain as task!) */
+    /* Create gptimer ON CORE 0 so ISR executes on Core 0 (same CCOUNT domain as task) */
     gptimer_handle_t gpt = NULL;
     gptimer_config_t cfg = {
         .clk_src = GPTIMER_CLK_SRC_DEFAULT,
@@ -86,12 +111,13 @@ static void rtos_measure_core0_task(void *arg)
     ESP_ERROR_CHECK(gptimer_register_event_callbacks(gpt, &cbs, &ctx));
 
     gptimer_alarm_config_t alarm = {
-        .alarm_count = 1777, /* 562.7 Hz prime period (non-harmonic with 1000 Hz SysTick!) */
+        .alarm_count = RTOS_ALARM_PERIOD_US,
         .reload_count = 0,
         .flags.auto_reload_on_alarm = true,
     };
     ESP_ERROR_CHECK(gptimer_set_alarm_action(gpt, &alarm));
     ESP_ERROR_CHECK(gptimer_enable(gpt));
+    esp_rom_delay_us(RTOS_START_PHASE_OFFSET);
     ESP_ERROR_CHECK(gptimer_start(gpt));
 
     double cycles_per_us = (double)esp_clk_cpu_freq() / 1e6;
@@ -117,22 +143,30 @@ static void rtos_measure_core0_task(void *arg)
     vTaskDelete(NULL);
 }
 
-static void run_rtos_case(const char *mode, bool with_load)
+static void run_rtos_case(const char *mode, bool saturate_core1)
 {
     const size_t warmup_n = 20;
     const size_t sample_n = 1000;
     double *samples = (double *)malloc(sample_n * sizeof(double));
-    SemaphoreHandle_t load0_done = NULL, load1_done = NULL;
+    SemaphoreHandle_t load1_done = NULL;
 
-    if (with_load) {
+    if (saturate_core1) {
+        /* Unsubscribe IDLE1 from TWDT cleanly while Core 1 runs a 100% zero-sleep saturation loop */
+        esp_task_wdt_config_t wcfg = {
+            .timeout_ms = CONFIG_ESP_TASK_WDT_TIMEOUT_S * 1000u,
+            .idle_core_mask = (1u << 0),
+            .trigger_panic = false,
+        };
+        esp_task_wdt_reconfigure(&wcfg);
+
         s_load_stop = false;
-        load0_done = xSemaphoreCreateBinary();
         load1_done = xSemaphoreCreateBinary();
-        /* Lower-priority load on BOTH Core 0 (causes real context preemption + cache pressure) & Core 1 */
-        xTaskCreatePinnedToCore(bg_load_task, "c0_load", 4096, load0_done, 5, NULL, 0);
-        xTaskCreatePinnedToCore(bg_load_task, "c1_load", 4096, load1_done, 5, NULL, 1);
+        xTaskCreatePinnedToCore(core1_saturation_task, "c1_sat", 4096, load1_done, 5, NULL, 1);
         vTaskDelay(pdMS_TO_TICKS(50));
     }
+
+    uint32_t i0_b = 0, i1_b = 0, tot_b = 0;
+    read_idle_counters(&i0_b, &i1_b, &tot_b);
 
     rtos_bench_arg_t ba = {
         .mode_name = mode,
@@ -148,28 +182,54 @@ static void run_rtos_case(const char *mode, bool with_load)
     xSemaphoreTake(ba.done_sem, portMAX_DELAY);
     vSemaphoreDelete(ba.done_sem);
 
-    if (with_load) {
+    uint32_t i0_a = 0, i1_a = 0, tot_a = 0;
+    read_idle_counters(&i0_a, &i1_a, &tot_a);
+
+    if (saturate_core1) {
         s_load_stop = true;
-        xSemaphoreTake(load0_done, portMAX_DELAY);
         xSemaphoreTake(load1_done, portMAX_DELAY);
-        vSemaphoreDelete(load0_done);
         vSemaphoreDelete(load1_done);
+
+        esp_task_wdt_config_t wcfg = {
+            .timeout_ms = CONFIG_ESP_TASK_WDT_TIMEOUT_S * 1000u,
+            .idle_core_mask = ((1u << portNUM_PROCESSORS) - 1u),
+            .trigger_panic = false,
+        };
+        esp_task_wdt_reconfigure(&wcfg);
     }
+
+    double dt = (tot_a > tot_b) ? (double)(tot_a - tot_b) : 1.0;
+    double c0_busy = 100.0 * (1.0 - (double)(i0_a - i0_b) / dt);
+    double c1_busy = 100.0 * (1.0 - (double)(i1_a - i1_b) / dt);
+    if (c0_busy < 0.0) c0_busy = 0.0;
+    if (c0_busy > 100.0) c0_busy = 100.0;
+    if (c1_busy < 0.0) c1_busy = 0.0;
+    if (c1_busy > 100.0) c1_busy = 100.0;
 
     lysedge_stats_t st;
     lysedge_compute_stats(samples, sample_n, warmup_n, &st);
-    char jst[256];
-    lysedge_format_stats_json(jst, sizeof(jst), &st, "us");
+    char *jst = lysedge_format_stats_with_samples_alloc(&st, samples, "us", 3);
 
-    char out[768];
-    snprintf(
-        out, sizeof(out),
-        "{\"suite\":\"rtos_latency\",\"mode\":\"%s\",\"trigger\":\"gptimer_500hz_isr_notify\","
-        "\"clock_domain\":\"core0_ccount_240mhz\",\"same_core_verified\":%s,"
-        "\"same_core_matches\":%lu,\"total_events\":%u,\"latency_us\":%s}",
-        mode, (ba.same_core_matches == warmup_n + sample_n) ? "true" : "false",
-        (unsigned long)ba.same_core_matches, (unsigned)(warmup_n + sample_n), jst);
-    lysedge_emit("bench_result", "measured", out);
+    if (jst) {
+        size_t out_cap = strlen(jst) + 560;
+        char *out = (char *)malloc(out_cap);
+        if (out) {
+            snprintf(
+                out, out_cap,
+                "{\"suite\":\"rtos_latency\",\"mode\":\"%s\",\"trigger\":\"gptimer_500hz_isr_notify\","
+                "\"alarm_period_us\":%u,\"alarm_hz\":500.0,\"start_phase_offset_us\":%u,"
+                "\"load_cores\":%s,\"core0_busy_pct\":%.2f,\"core1_busy_pct\":%.2f,"
+                "\"clock_domain\":\"core0_ccount_240mhz\",\"same_core_verified\":%s,"
+                "\"same_core_matches\":%lu,\"total_events\":%u,\"latency_us\":%s}",
+                mode, (unsigned)RTOS_ALARM_PERIOD_US, (unsigned)RTOS_START_PHASE_OFFSET,
+                saturate_core1 ? "[1]" : "[]", c0_busy, c1_busy,
+                (ba.same_core_matches == warmup_n + sample_n) ? "true" : "false",
+                (unsigned long)ba.same_core_matches, (unsigned)(warmup_n + sample_n), jst);
+            lysedge_emit("bench_result", "measured", out);
+            free(out);
+        }
+        free(jst);
+    }
 
     free(samples);
 }

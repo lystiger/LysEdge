@@ -92,6 +92,12 @@ static const int8_t __attribute__((aligned(16))) cnn_fc_w[64] = {
 static const int32_t __attribute__((aligned(16))) cnn_fc_b[4] = {
     133, 686, -284, -555,
 };
+static const int32_t __attribute__((aligned(16))) cnn_fc_mult[4] = {
+    1146778679, 1679998893, 1191609657, 1479065900,
+};
+static const int32_t __attribute__((aligned(16))) cnn_fc_shift[4] = {
+    -7, -8, -7, -7,
+};
 #define CNN_FC_MULT  (1146778679)
 #define CNN_FC_SHIFT (-7)
-static const float cnn_fc_w_scale = 6.7204157822e-03f;
+static const float cnn_fc_w_scales[4] = { 6.7204157822e-03f, 4.9226111732e-03f, 6.9831367582e-03f, 8.6677037179e-03f };

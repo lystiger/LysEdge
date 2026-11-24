@@ -8,6 +8,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +20,7 @@
 #define CM_KNOWN_CRCLIST   0xe714u
 #define CM_KNOWN_CRCMATRIX 0x1fd7u
 #define CM_KNOWN_CRCSTATE  0x8e3au
+#define CM_KNOWN_CRCFINAL  0xaac5u
 
 typedef struct {
     core_results res;
@@ -69,6 +71,7 @@ static bool cm_verify_context(const core_results *r, ee_u16 *out_seedcrc)
            (r->crclist == CM_KNOWN_CRCLIST) &&
            (r->crcmatrix == CM_KNOWN_CRCMATRIX) &&
            (r->crcstate == CM_KNOWN_CRCSTATE) &&
+           (r->crc == CM_KNOWN_CRCFINAL) &&
            (check_data_types() == 0);
 }
 
@@ -84,17 +87,16 @@ static void cm_worker_task(void *arg)
     vTaskDelete(NULL);
 }
 
-static void suspend_idle_wdt(bool suspend)
+/* Reconfigure ESP-IDF Task WDT idle_core_mask cleanly so idle hooks never log
+ * spurious "task not found" errors during uninterrupted >=10s CoreMark runs. */
+static void configure_idle_wdt(bool enable_idle)
 {
-    for (int c = 0; c < 2; c++) {
-        TaskHandle_t idle = xTaskGetIdleTaskHandleForCore(c);
-        if (!idle) continue;
-        if (suspend) {
-            esp_task_wdt_delete(idle);
-        } else {
-            esp_task_wdt_add(idle);
-        }
-    }
+    esp_task_wdt_config_t cfg = {
+        .timeout_ms = CONFIG_ESP_TASK_WDT_TIMEOUT_S * 1000u,
+        .idle_core_mask = enable_idle ? ((1u << portNUM_PROCESSORS) - 1u) : 0u,
+        .trigger_panic = false,
+    };
+    esp_task_wdt_reconfigure(&cfg);
 }
 
 static ee_u32 calibrate_iterations_for_11s(void)
@@ -102,6 +104,7 @@ static ee_u32 calibrate_iterations_for_11s(void)
     core_results probe;
     ee_u32 iters = 200;
     double secs = 0.0;
+    configure_idle_wdt(false);
     while (secs < 1.0 && iters < 200000) {
         cm_init_context(&probe, iters);
         int64_t t0 = esp_timer_get_time();
@@ -111,7 +114,8 @@ static ee_u32 calibrate_iterations_for_11s(void)
         secs = (double)(t1 - t0) / 1e6;
         if (secs < 1.0) iters *= 2;
     }
-    /* Target ~11.2 seconds so strictly >= 10.0 s inside timed loop */
+    configure_idle_wdt(true);
+    /* Target ~11.2 seconds so strictly >= 10.0 s inside every timed context */
     ee_u32 target = (ee_u32)((double)iters * (11.2 / (secs > 0.01 ? secs : 0.01)));
     if (target < 1000) target = 1000;
     return target;
@@ -130,7 +134,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
         cm_init_context(&workers[i].res, iters_per_core);
     }
 
-    suspend_idle_wdt(true);
+    configure_idle_wdt(false);
 
     for (int i = 0; i < num_cores; i++) {
         char tname[16];
@@ -141,7 +145,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     }
 
     /* Temporarily raise launcher priority above workers so giving workers[0] on Core 0
-     * cannot preempt the launcher before workers[1] on Core 1 is released! */
+     * cannot preempt the launcher before workers[1] on Core 1 is released. */
     UBaseType_t orig_prio = uxTaskPriorityGet(NULL);
     vTaskPrioritySet(NULL, configMAX_PRIORITIES - 2);
 
@@ -156,14 +160,15 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     }
     int64_t wall_end = esp_timer_get_time();
 
-    suspend_idle_wdt(false);
+    configure_idle_wdt(true);
 
     double wall_secs = (double)(wall_end - wall_start) / 1e6;
     uint64_t total_iters = (uint64_t)iters_per_core * (uint64_t)num_cores;
     double agg_score = (wall_secs > 0.0) ? ((double)total_iters / wall_secs) : 0.0;
 
     bool all_crc_ok = true;
-    char ctx_buf[640];
+    bool all_ctx_10s = true;
+    char ctx_buf[768];
     size_t pos = 0;
     pos += snprintf(ctx_buf + pos, sizeof(ctx_buf) - pos, "[");
     for (int i = 0; i < num_cores; i++) {
@@ -171,15 +176,17 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
         bool ok = cm_verify_context(&workers[i].res, &sc);
         if (!ok) all_crc_ok = false;
         double c_secs = (double)(workers[i].t_end_us - workers[i].t_start_us) / 1e6;
+        if (c_secs < 10.0) all_ctx_10s = false;
         double c_rate = (c_secs > 0.0) ? ((double)iters_per_core / c_secs) : 0.0;
         pos += snprintf(
             ctx_buf + pos, sizeof(ctx_buf) - pos,
             "%s{\"core\":%d,\"iterations\":%lu,\"elapsed_s\":%.4f,\"iter_per_sec\":%.3f,"
             "\"seedcrc\":\"0x%04x\",\"crclist\":\"0x%04x\",\"crcmatrix\":\"0x%04x\","
-            "\"crcstate\":\"0x%04x\",\"crcfinal\":\"0x%04x\",\"crc_valid\":%s}",
+            "\"crcstate\":\"0x%04x\",\"crcfinal\":\"0x%04x\",\"crc_valid\":%s,\"elapsed_min_10s\":%s}",
             i == 0 ? "" : ",", i, (unsigned long)iters_per_core, c_secs, c_rate,
             sc, workers[i].res.crclist, workers[i].res.crcmatrix,
-            workers[i].res.crcstate, workers[i].res.crc, ok ? "true" : "false");
+            workers[i].res.crcstate, workers[i].res.crc,
+            ok ? "true" : "false", (c_secs >= 10.0) ? "true" : "false");
 
         cm_free_context(&workers[i].res);
         vSemaphoreDelete(workers[i].start_sem);
@@ -188,14 +195,15 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     }
     snprintf(ctx_buf + pos, sizeof(ctx_buf) - pos, "]");
 
-    bool valid_10s = (wall_secs >= 10.0);
+    bool valid_10s = (wall_secs >= 10.0) && all_ctx_10s;
     bool passed = all_crc_ok && valid_10s;
 
-    char out[1200];
+    char out[1400];
     snprintf(
         out, sizeof(out),
         "{\"suite\":\"coremark\",\"mode\":\"%s\",\"num_cores\":%d,"
         "\"seeds\":[0,0,102],\"data_size_bytes\":%d,\"mem_placement\":\"internal_sram\","
+        "\"wdt_mode\":\"esp_task_wdt_reconfigure_idle_mask_0\","
         "\"iterations_per_core\":%lu,\"total_iterations\":%llu,"
         "\"common_wall_s\":%.4f,\"coremark_per_sec\":%.3f,\"valid_min_10s\":%s,"
         "\"all_crc_valid\":%s,\"passed\":%s,\"contexts\":%s}",

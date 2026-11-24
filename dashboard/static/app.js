@@ -3,15 +3,26 @@
 
   const el = (id) => document.getElementById(id);
 
+  const ALLOWED_BADGE_CLASSES = new Set(["measured", "estimated", "theoretical", "unproven"]);
+
+  function escHtml(val) {
+    return String(val === null || val === undefined ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function fmt(v, digits = 2, suffix = "") {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
     return Number(v).toFixed(digits) + suffix;
   }
 
   function badgeHtml(cls) {
-    const c = (cls || "unproven").toLowerCase();
-    const label = c.toUpperCase();
-    return `<span class="badge badge-${c}">${label}</span>`;
+    const raw = String(cls || "unproven").toLowerCase();
+    const safeCls = ALLOWED_BADGE_CLASSES.has(raw) ? raw : "unproven";
+    return `<span class="badge badge-${safeCls}">${escHtml(safeCls.toUpperCase())}</span>`;
   }
 
   function setBar(barId, valId, pct) {
@@ -32,12 +43,17 @@
 
   function renderBezel(state) {
     const status = state.live_status || "OFFLINE";
-    el("live-status-text").textContent = status;
+    const tsrc = state.telemetry_source || "none";
+    const statusLabel =
+      status === "ONLINE" ? "ONLINE" :
+      status === "STALE" ? "STALE" :
+      (tsrc === "archive" ? "OFFLINE · ARCHIVE" : "OFFLINE");
+    el("live-status-text").textContent = statusLabel;
     const led = el("live-led");
     led.className = "status-led " + (
       status === "ONLINE" ? "led-online" : status === "STALE" ? "led-stale" : "led-offline"
     );
-    led.setAttribute("aria-label", "Telemetry status: " + status.toLowerCase());
+    led.setAttribute("aria-label", "Telemetry status: " + statusLabel.toLowerCase());
 
     const t = state.telemetry;
     if (!t) {
@@ -67,13 +83,14 @@
   function renderHardware(state) {
     const hw = state.hw_info;
     const d = state.diagnostics || {};
+    const srcTag = state.telemetry_source ? String(state.telemetry_source).toUpperCase() : "NONE";
     el("diag-summary").textContent =
-      `FRAMES ${d.accepted_total || 0} · GAPS ${d.seq_gap_total || 0} · CRC ERR ${d.crc_error_total || 0}`;
+      `SRC ${srcTag} · FRAMES ${d.accepted_total || 0} · GAPS ${d.seq_gap_total || 0} · CRC ERR ${d.crc_error_total || 0}`;
     if (hw) {
       el("hw-soc").textContent = `${hw.chip_model} v${hw.revision_major}.${hw.revision_minor} · ${hw.cores}C @ ${hw.cpu_freq_mhz} MHz`;
       el("hw-flash").textContent = `${(hw.flash.size_bytes / (1024 * 1024)).toFixed(0)} MB ${hw.flash.mode} ${hw.flash.freq_mhz} MHz (${hw.flash.jedec_id})`;
       el("hw-psram").textContent = `${(hw.psram.size_bytes / (1024 * 1024)).toFixed(0)} MB ${hw.psram.mode} ${hw.psram.speed_mhz} MHz`;
-      el("hw-idf").textContent = `${hw.firmware.idf_version} · ${hw.firmware.opt_flags}`;
+      el("hw-idf").textContent = `${hw.firmware.idf_version} · ${hw.firmware.version || "?"} · ${hw.firmware.opt_flags}`;
       el("hw-safety").textContent = `GPIO ${hw.safety.forbidden_gpios} FORBIDDEN · ${hw.safety.efuse_writes} EFUSE WRITES`;
     }
     if (state.psram_test) {
@@ -159,9 +176,10 @@
     }
     if (suite === "rtos_latency") {
       const st = d.latency_us;
+      const hz = d.alarm_hz ? `${d.alarm_hz}Hz` : "500Hz";
       return {
         suite: "FreeRTOS ISR",
-        scope: `${d.mode} (${d.clock_domain})`,
+        scope: `${d.mode} (${hz}, C1=${fmt(d.core1_busy_pct, 1)}%)`,
         p50: fmt(st && st.p50, 2, " us"),
         p95: fmt(st && st.p95, 2),
         p99: fmt(st && st.p99, 2),
@@ -232,13 +250,32 @@
 
   function fmtMem(m) {
     if (!m) return "—";
+    if (m.arena_used_bytes > 0 && m.arena_allocated_bytes > 0) {
+      const tag = m.psram_reserved_bytes > 0 ? "P" : "S";
+      return `${(m.arena_used_bytes / 1024).toFixed(1)}K / ${(m.arena_allocated_bytes / 1024).toFixed(0)}K ${tag}`;
+    }
     const s = m.sram_alloc_bytes || 0;
     const p = m.psram_alloc_bytes || 0;
     if (s > 0 && p > 0) return `${(s / 1024).toFixed(1)}K S / ${(p / 1024).toFixed(1)}K P`;
     if (p > 0) return `${(p / 1024).toFixed(1)} KB P`;
     if (s > 0) return `${(s / 1024).toFixed(1)} KB S`;
-    if (m.arena_used_bytes > 0) return `${(m.arena_used_bytes / 1024).toFixed(1)} KB`;
     return "0.0 KB";
+  }
+
+  function fmtOracle(d) {
+    if (d.verified === true && d.vectors_checked) {
+      return `0 LSB (${d.vectors_checked}v)`;
+    }
+    if (d.scalar_vs_simd_mismatches === 0 && d.num_vectors) {
+      return `0 LSB (${d.num_vectors}v)`;
+    }
+    if (d.class_16_correct !== undefined && d.num_vectors) {
+      if (d.framework === "esp_dl_v3") {
+        return `${d.class_16_correct}/16 cls (symm)`;
+      }
+      return `${d.class_16_correct}/16 cls (${d.num_vectors}v)`;
+    }
+    return "—";
   }
 
   function renderTables(state) {
@@ -251,6 +288,7 @@
       if (d.model) {
         const stOpt = d.simd_us || d.latency_us || d.opt_us;
         const stRef = d.scalar_us || d.ref_us;
+        const oracleText = fmtOracle(d);
         if (stRef) {
           tinyRows.push({
             name: d.model,
@@ -260,6 +298,7 @@
             p99: fmt(stRef.p99 / 1000, 3),
             speedup: "1.00x",
             mem: fmtMem(d.memory),
+            oracle: oracleText,
             cls: r.classification,
           });
         }
@@ -272,6 +311,7 @@
             p99: fmt(stOpt.p99 / 1000, 3),
             speedup: d.speedup_whole_block_p50 ? fmt(d.speedup_whole_block_p50, 2, "x") : (d.speedup_p50 ? fmt(d.speedup_p50, 2, "x") : "—"),
             mem: fmtMem(d.memory),
+            oracle: oracleText,
             cls: r.classification,
           });
         }
@@ -284,22 +324,22 @@
     el("bench-count").textContent = `${benchRows.length} RECORDS`;
     el("bench-tbody").innerHTML = benchRows.length
       ? benchRows.map((b) => `<tr>
-          <td>${b.suite}</td><td>${b.scope}</td><td>${b.p50}</td><td>${b.p95}</td>
-          <td>${b.p99}</td><td>${b.minmax}</td><td>${b.stddev}</td><td>${b.n}</td>
+          <td>${escHtml(b.suite)}</td><td>${escHtml(b.scope)}</td><td>${escHtml(b.p50)}</td><td>${escHtml(b.p95)}</td>
+          <td>${escHtml(b.p99)}</td><td>${escHtml(b.minmax)}</td><td>${escHtml(b.stddev)}</td><td>${escHtml(b.n)}</td>
           <td>${badgeHtml(b.cls)}</td></tr>`).join("")
       : `<tr><td colspan="9" class="empty-cell">No benchmark runs ingested yet.</td></tr>`;
 
     el("tinyml-tbody").innerHTML = tinyRows.length
       ? tinyRows.map((t) => `<tr>
-          <td>${t.name}</td><td>${t.variant}</td><td>${t.p50}</td><td>${t.p95}</td>
-          <td>${t.p99}</td><td>${t.speedup}</td><td>${t.mem}</td>
+          <td>${escHtml(t.name)}</td><td>${escHtml(t.variant)}</td><td>${escHtml(t.p50)}</td><td>${escHtml(t.p95)}</td>
+          <td>${escHtml(t.p99)}</td><td>${escHtml(t.speedup)}</td><td>${escHtml(t.mem)}</td><td>${escHtml(t.oracle)}</td>
           <td>${badgeHtml(t.cls)}</td></tr>`).join("")
-      : `<tr><td colspan="8" class="empty-cell">No TinyML results ingested yet.</td></tr>`;
+      : `<tr><td colspan="9" class="empty-cell">No TinyML results ingested yet.</td></tr>`;
   }
 
   let cachedRunsKey = "";
   function renderRunSelectors(runs) {
-    const key = runs.map((r) => `${r.run_key}:${r.accepted_frames}:${r.complete}`).join("|");
+    const key = runs.map((r) => `${r.run_key}:${r.accepted_frames}:${r.complete}:${r.seq_gaps}`).join("|");
     if (key === cachedRunsKey) return;
     cachedRunsKey = key;
     const selA = el("run-a");
@@ -307,8 +347,8 @@
     const prevA = selA.value;
     const prevB = selB.value;
     const opts = runs.map((r) => {
-      const tag = r.complete ? "COMPLETE" : "INCOMPLETE";
-      return `<option value="${r.run_key}">${r.profile} · ${r.run_id} (${tag})</option>`;
+      const tag = r.status || (r.complete ? "COMPLETE" : "INCOMPLETE");
+      return `<option value="${escHtml(r.run_key)}">${escHtml(r.profile)} · ${escHtml(r.run_id)} (${escHtml(tag)})</option>`;
     }).join("");
     selA.innerHTML = opts || `<option value="">No runs</option>`;
     selB.innerHTML = opts || `<option value="">No runs</option>`;
@@ -360,7 +400,7 @@
           const pct = ((b - a) / Math.abs(a)) * 100;
           delta = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
         }
-        return `<tr><td>${k}</td><td>${fmt(a, 2)}</td><td>${fmt(b, 2)}</td><td>${delta}</td></tr>`;
+        return `<tr><td>${escHtml(k)}</td><td>${escHtml(fmt(a, 2))}</td><td>${escHtml(fmt(b, 2))}</td><td>${escHtml(delta)}</td></tr>`;
       }).join("");
     } catch (_e) {
       // ignore transient network errors

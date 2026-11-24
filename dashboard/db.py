@@ -15,17 +15,47 @@ ALLOWED_CLASSIFICATIONS = {"measured", "estimated", "theoretical", "unproven"}
 FRAME_PREFIX = b"@LYSEDGE "
 
 
-def parse_frame_bytes(raw_line: bytes) -> tuple[dict[str, Any] | None, str | None]:
+def _validate_record_types(obj: dict[str, Any]) -> str | None:
+    if obj.get("schema") != "lysedge.v1":
+        return "unsupported_schema"
+    for req in ("boot_id", "run_id", "seq", "ts_ms", "type", "profile", "classification", "data"):
+        if req not in obj:
+            return f"missing_field:{req}"
+    for sfield, maxlen in (("boot_id", 64), ("run_id", 128), ("type", 64), ("profile", 64)):
+        val = obj[sfield]
+        if not isinstance(val, str) or not (1 <= len(val) <= maxlen):
+            return f"invalid_{sfield}"
+    cls = obj["classification"]
+    if not isinstance(cls, str) or cls not in ALLOWED_CLASSIFICATIONS:
+        return "invalid_classification"
+    seq = obj["seq"]
+    if not isinstance(seq, int) or isinstance(seq, bool) or seq < 0 or seq > 0xFFFFFFFF:
+        return "invalid_seq"
+    ts_ms = obj["ts_ms"]
+    if not isinstance(ts_ms, int) or isinstance(ts_ms, bool) or ts_ms < 0:
+        return "invalid_ts_ms"
+    if not isinstance(obj["data"], dict):
+        return "invalid_data_not_object"
+    return None
+
+
+def parse_frame_bytes(
+    raw_line: bytes, *, require_newline: bool = True
+) -> tuple[dict[str, Any] | None, str | None]:
     """Parse and CRC-32 verify a single @LYSEDGE JSONL frame.
 
     Returns (record_dict, error_reason). Ignores non-@LYSEDGE ESP-IDF log lines by returning (None, None).
+    Enforces complete newline framing when require_newline=True.
     """
     if len(raw_line) > MAX_LINE_BYTES:
         return None, "line_exceeds_64kb"
+    has_nl = raw_line.endswith(b"\n")
     line = raw_line.rstrip(b"\r\n")
     idx = line.find(FRAME_PREFIX)
     if idx < 0:
         return None, None
+    if require_newline and not has_nl:
+        return None, "unterminated_frame"
     body = line[idx + len(FRAME_PREFIX) :]
     sep = body.rfind(b"|")
     if sep <= 0 or len(body) - sep - 1 != 8:
@@ -46,15 +76,9 @@ def parse_frame_bytes(raw_line: bytes) -> tuple[dict[str, Any] | None, str | Non
         return None, f"json_error:{type(exc).__name__}"
     if not isinstance(obj, dict):
         return None, "payload_not_object"
-    if obj.get("schema") != "lysedge.v1":
-        return None, "unsupported_schema"
-    for req in ("boot_id", "run_id", "seq", "ts_ms", "type", "profile", "classification", "data"):
-        if req not in obj:
-            return None, f"missing_field:{req}"
-    if obj["classification"] not in ALLOWED_CLASSIFICATIONS:
-        return None, f"invalid_classification:{obj['classification']}"
-    if not isinstance(obj["seq"], int) or obj["seq"] < 0 or obj["seq"] > 0xFFFFFFFF:
-        return None, "invalid_seq"
+    verr = _validate_record_types(obj)
+    if verr is not None:
+        return None, verr
     obj["_frame_sha256"] = hashlib.sha256(json_bytes).hexdigest()
     return obj, None
 
@@ -64,9 +88,10 @@ class LysEdgeDB:
 
     def __init__(self, db_path: str | Path):
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        if str(db_path) != ":memory:":
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
-        self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.execute("PRAGMA journal_mode=WAL;")
@@ -129,14 +154,20 @@ class LysEdgeDB:
             self._conn.close()
 
     def ingest_record(self, rec: dict[str, Any], source: str = "import", now: float | None = None) -> dict[str, Any]:
+        verr = _validate_record_types(rec)
+        if verr is not None:
+            self.record_error(verr)
+            return {"accepted": False, "duplicate": False, "error": verr}
+
         ts_now = time.time() if now is None else now
-        boot_id = str(rec["boot_id"])
-        run_id = str(rec["run_id"])
+        boot_id = rec["boot_id"]
+        run_id = rec["run_id"]
         run_key = f"{boot_id}:{run_id}"
-        seq = int(rec["seq"])
-        ftype = str(rec["type"])
-        profile = str(rec["profile"])
-        classification = str(rec["classification"])
+        seq = rec["seq"]
+        ts_ms = rec["ts_ms"]
+        ftype = rec["type"]
+        profile = rec["profile"]
+        classification = rec["classification"]
         data_json = json.dumps(rec["data"], separators=(",", ":"), sort_keys=True)
         frame_sha = str(rec.get("_frame_sha256") or hashlib.sha256(data_json.encode("utf-8")).hexdigest())
 
@@ -151,23 +182,21 @@ class LysEdgeDB:
                 cur.execute(
                     "INSERT INTO frames (run_key, boot_id, run_id, seq, ts_ms, type, profile, classification, data_json, frame_sha256, received_at) "
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (run_key, boot_id, run_id, seq, int(rec["ts_ms"]), ftype, profile, classification, data_json, frame_sha, ts_now),
+                    (run_key, boot_id, run_id, seq, ts_ms, ftype, profile, classification, data_json, frame_sha, ts_now),
                 )
             except sqlite3.IntegrityError:
                 cur.execute("UPDATE ingest_diagnostics SET duplicate_total = duplicate_total + 1 WHERE id = 1")
                 self._conn.commit()
                 return {"accepted": False, "duplicate": True, "run_key": run_key}
 
-            # Detect sequence gap with uint32 wrap awareness
             row = cur.execute("SELECT seq_last, accepted_frames FROM runs WHERE run_key = ?", (run_key,)).fetchone()
             gap = 0
             if row and row["accepted_frames"] > 0:
                 expected_next = (int(row["seq_last"]) + 1) & 0xFFFFFFFF
                 if seq != expected_next:
-                    # Only count forward gap (ignore benign boot wrap 0xFFFFFFFF->0 handled by mask)
                     gap = 1
 
-            is_complete = 1 if ftype == "run_complete" else 0
+            is_complete = 1 if (ftype == "run_complete" and rec["data"].get("ok") is not False) else 0
             hw_json = data_json if ftype == "hw_info" else None
 
             if hw_json is not None:
@@ -209,9 +238,16 @@ class LysEdgeDB:
             self._conn.commit()
 
     def ingest_jsonl_bytes(self, payload: bytes, source: str = "import") -> dict[str, Any]:
-        stats = {"accepted": 0, "duplicates": 0, "crc_errors": 0, "parse_errors": 0, "ignored_logs": 0, "runs": set()}
+        stats: dict[str, Any] = {
+            "accepted": 0,
+            "duplicates": 0,
+            "crc_errors": 0,
+            "parse_errors": 0,
+            "ignored_logs": 0,
+            "runs": set(),
+        }
         for raw_line in payload.splitlines(keepends=True):
-            rec, err = parse_frame_bytes(raw_line)
+            rec, err = parse_frame_bytes(raw_line, require_newline=True)
             if err is not None:
                 self.record_error(err)
                 if err.startswith("crc_"):
@@ -223,11 +259,13 @@ class LysEdgeDB:
                 stats["ignored_logs"] += 1
                 continue
             res = self.ingest_record(rec, source=source)
-            if res["accepted"]:
+            if res.get("accepted"):
                 stats["accepted"] += 1
                 stats["runs"].add(res["run_key"])
-            elif res["duplicate"]:
+            elif res.get("duplicate"):
                 stats["duplicates"] += 1
+            else:
+                stats["parse_errors"] += 1
         stats["runs"] = sorted(stats["runs"])
         return stats
 
@@ -240,7 +278,11 @@ class LysEdgeDB:
             out = []
             for r in rows:
                 d = dict(r)
-                d["complete"] = bool(d["complete"])
+                comp = bool(d["complete"])
+                gaps = int(d["seq_gaps"])
+                d["complete"] = comp
+                d["intact"] = comp and (gaps == 0)
+                d["status"] = "COMPLETE_INTACT" if d["intact"] else ("COMPLETE_WITH_GAPS" if comp else "INCOMPLETE")
                 d["hw_info"] = json.loads(d.pop("hw_info_json")) if d["hw_info_json"] else None
                 out.append(d)
             return out
@@ -255,19 +297,21 @@ class LysEdgeDB:
                 "FROM frames WHERE run_key = ? ORDER BY id ASC",
                 (run_key,),
             ).fetchall()
-            parsed = []
-            for f in frames:
-                parsed.append(
-                    {
-                        "seq": f["seq"],
-                        "ts_ms": f["ts_ms"],
-                        "type": f["type"],
-                        "profile": f["profile"],
-                        "classification": f["classification"],
-                        "data": json.loads(f["data_json"]),
-                        "received_at": f["received_at"],
-                    }
-                )
+            parsed = [
+                {
+                    "seq": f["seq"],
+                    "ts_ms": f["ts_ms"],
+                    "type": f["type"],
+                    "profile": f["profile"],
+                    "classification": f["classification"],
+                    "data": json.loads(f["data_json"]),
+                    "received_at": f["received_at"],
+                }
+                for f in frames
+            ]
+            comp = bool(r["complete"])
+            gaps = int(r["seq_gaps"])
+            intact = comp and (gaps == 0)
             return {
                 "run_key": r["run_key"],
                 "boot_id": r["boot_id"],
@@ -276,8 +320,10 @@ class LysEdgeDB:
                 "source": r["source"],
                 "started_at": r["started_at"],
                 "updated_at": r["updated_at"],
-                "complete": bool(r["complete"]),
-                "seq_gaps": r["seq_gaps"],
+                "complete": comp,
+                "intact": intact,
+                "status": "COMPLETE_INTACT" if intact else ("COMPLETE_WITH_GAPS" if comp else "INCOMPLETE"),
+                "seq_gaps": gaps,
                 "accepted_frames": r["accepted_frames"],
                 "hw_info": json.loads(r["hw_info_json"]) if r["hw_info_json"] else None,
                 "frames": parsed,
@@ -299,9 +345,30 @@ class LysEdgeDB:
             else:
                 live_status = "OFFLINE"
 
-            latest_telem = self._conn.execute(
-                "SELECT data_json, ts_ms, received_at, run_key FROM frames WHERE type = 'telemetry' ORDER BY id DESC LIMIT 1"
-            ).fetchone()
+            # Isolate LIVE telemetry from archived/imported runs so an imported file
+            # can NEVER overwrite hero telemetry under an ONLINE or STALE LED.
+            if live_status in ("ONLINE", "STALE"):
+                latest_telem = self._conn.execute(
+                    "SELECT f.data_json, f.ts_ms, f.received_at, f.run_key, r.source "
+                    "FROM frames f JOIN runs r ON f.run_key = r.run_key "
+                    "WHERE f.type = 'telemetry' AND r.source = 'live' "
+                    "ORDER BY f.id DESC LIMIT 1"
+                ).fetchone()
+                telem_source = "live" if latest_telem else "none"
+            else:
+                latest_telem = self._conn.execute(
+                    "SELECT f.data_json, f.ts_ms, f.received_at, f.run_key, r.source "
+                    "FROM frames f JOIN runs r ON f.run_key = r.run_key "
+                    "WHERE f.type = 'telemetry' "
+                    "ORDER BY f.id DESC LIMIT 1"
+                ).fetchone()
+                if not latest_telem:
+                    telem_source = "none"
+                elif latest_telem["source"] == "import":
+                    telem_source = "archive"
+                else:
+                    telem_source = "live_cached"
+
             latest_hw = self._conn.execute(
                 "SELECT data_json, run_key FROM frames WHERE type = 'hw_info' ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -309,7 +376,6 @@ class LysEdgeDB:
                 "SELECT data_json, classification FROM frames WHERE type = 'psram_test' ORDER BY id DESC LIMIT 1"
             ).fetchone()
 
-            # Aggregate latest bench_result and tinyml_result frames across all runs
             bench_rows = self._conn.execute(
                 "SELECT run_key, profile, classification, data_json, ts_ms FROM frames "
                 "WHERE type IN ('bench_result', 'tinyml_result', 'tinyml_scaling', 'psram_test') ORDER BY id ASC"
@@ -327,6 +393,8 @@ class LysEdgeDB:
 
             return {
                 "live_status": live_status,
+                "telemetry_source": telem_source,
+                "telemetry_run_key": latest_telem["run_key"] if latest_telem else None,
                 "serial_connected": serial_connected,
                 "serial_port": serial_port,
                 "last_live_age_s": round(ts_now - float(last_live), 2) if last_live is not None else None,
