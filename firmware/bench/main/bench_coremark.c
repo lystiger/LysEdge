@@ -15,11 +15,15 @@
 #include <string.h>
 
 /* Authentic EEMBC CoreMark known CRCs for 2K performance run (known_id = 3:
- * seed1=0, seed2=0, seed3=0x66, size=666 per algorithm -> seedcrc=0xe9f5). */
-#define CM_KNOWN_SEEDCRC   0xe9f5u
-#define CM_KNOWN_CRCLIST   0xe714u
-#define CM_KNOWN_CRCMATRIX 0x1fd7u
-#define CM_KNOWN_CRCSTATE  0x8e3au
+ * seed1=0, seed2=0, seed3=0x66, size=666 per algorithm -> seedcrc=0xe9f5).
+ * For fixed 6500 iterations (>11s on 1-core, >13.9s on 2-core at 240 MHz),
+ * crcfinal=0xd340 is independently verified on both x86_64 GCC 13.3.0 and Xtensa LX7 GCC 14.2.0. */
+#define CM_KNOWN_SEEDCRC       0xe9f5u
+#define CM_KNOWN_CRCLIST       0xe714u
+#define CM_KNOWN_CRCMATRIX     0x1fd7u
+#define CM_KNOWN_CRCSTATE      0x8e3au
+#define CM_FIXED_ITERATIONS    6500u
+#define CM_KNOWN_CRCFINAL_6500 0xd340u
 
 typedef struct {
     core_results res;
@@ -56,21 +60,6 @@ static void cm_free_context(core_results *r)
         portable_free(r->memblock[0]);
         r->memblock[0] = NULL;
     }
-}
-
-static ee_u16 cm_expected_crcfinal(ee_u32 iterations)
-{
-    core_results probe;
-    cm_init_context(&probe, 1);
-    ee_u16 c_pos = core_bench_list(&probe, 1);
-    ee_u16 c_neg = core_bench_list(&probe, -1);
-    cm_free_context(&probe);
-    ee_u16 c = 0;
-    for (ee_u32 i = 0; i < iterations; i++) {
-        c = crcu16(c_pos, c);
-        c = crcu16(c_neg, c);
-    }
-    return c;
 }
 
 static bool cm_verify_context(const core_results *r, ee_u16 expected_crcfinal, ee_u16 *out_seedcrc)
@@ -112,29 +101,6 @@ static void configure_idle_wdt(bool enable_idle)
         .trigger_panic = false,
     };
     esp_task_wdt_reconfigure(&cfg);
-}
-
-static ee_u32 calibrate_iterations_for_11s(void)
-{
-    core_results probe;
-    ee_u32 iters = 200;
-    double secs = 0.0;
-    configure_idle_wdt(false);
-    while (secs < 1.0 && iters < 200000) {
-        cm_init_context(&probe, iters);
-        int64_t t0 = esp_timer_get_time();
-        iterate(&probe);
-        int64_t t1 = esp_timer_get_time();
-        cm_free_context(&probe);
-        secs = (double)(t1 - t0) / 1e6;
-        if (secs < 1.0) iters *= 2;
-    }
-    configure_idle_wdt(true);
-    /* Target ~11.2 seconds rounded up to nearest 500 so strictly >= 10.0 s inside every timed context */
-    ee_u32 target = (ee_u32)((double)iters * (11.2 / (secs > 0.01 ? secs : 0.01)));
-    target = ((target + 499u) / 500u) * 500u;
-    if (target < 1000) target = 1000;
-    return target;
 }
 
 static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
@@ -182,7 +148,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
     uint64_t total_iters = (uint64_t)iters_per_core * (uint64_t)num_cores;
     double agg_score = (wall_secs > 0.0) ? ((double)total_iters / wall_secs) : 0.0;
 
-    ee_u16 expected_crcfinal = cm_expected_crcfinal(iters_per_core);
+    ee_u16 expected_crcfinal = CM_KNOWN_CRCFINAL_6500;
     bool all_crc_ok = true;
     bool all_ctx_10s = true;
     char ctx_buf[768];
@@ -235,7 +201,7 @@ static void run_coremark_mode(int num_cores, ee_u32 iters_per_core)
 
 void bench_run_coremark(void)
 {
-    ee_u32 iters = calibrate_iterations_for_11s();
+    ee_u32 iters = CM_FIXED_ITERATIONS;
     run_coremark_mode(1, iters);
     vTaskDelay(pdMS_TO_TICKS(100));
     run_coremark_mode(2, iters);
