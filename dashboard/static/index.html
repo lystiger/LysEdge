@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LYSEDGE / S3 — Hardware &amp; AI Benchmark</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <!-- Hero Hardware Bezel (anchored directly to downloads/screenesp32.png) -->
+    <section class="bezel-card" aria-label="ESP32-S3 Live Hardware Utilization">
+      <header class="bezel-header">
+        <h1 class="bezel-title">LYSEDGE / S3</h1>
+        <div class="status-cluster">
+          <span id="live-status-text" class="status-text">OFFLINE</span>
+          <span id="live-led" class="status-led led-offline" role="status" aria-label="Telemetry status: offline"></span>
+        </div>
+      </header>
+
+      <div class="divider"></div>
+
+      <div class="meters">
+        <div class="meter-row">
+          <span class="meter-label">CORE 0</span>
+          <div class="meter-track" role="progressbar" aria-label="Core 0 utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="bar-core0" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <span id="val-core0" class="meter-val">—</span>
+        </div>
+
+        <div class="meter-row">
+          <span class="meter-label">CORE 1</span>
+          <div class="meter-track" role="progressbar" aria-label="Core 1 utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="bar-core1" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <span id="val-core1" class="meter-val">—</span>
+        </div>
+
+        <div class="meter-row">
+          <span class="meter-label">PSRAM</span>
+          <div class="meter-track" role="progressbar" aria-label="PSRAM utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="bar-psram" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <span id="val-psram" class="meter-val">—</span>
+        </div>
+
+        <div class="meter-row">
+          <span class="meter-label">FLASH</span>
+          <div class="meter-track" role="progressbar" aria-label="Flash utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="bar-flash" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <span id="val-flash" class="meter-val">—</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <span class="kpi-label">INFERENCE</span>
+          <span id="kpi-inference" class="kpi-value kpi-accent">—</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">TEMP</span>
+          <span id="kpi-temp" class="kpi-value kpi-primary">—</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">WIFI</span>
+          <span id="kpi-wifi" class="kpi-value kpi-accent">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware & Provenance Strip -->
+    <section class="panel" aria-label="Hardware & Build Provenance">
+      <div class="panel-head">
+        <h2>HARDWARE &amp; PROVENANCE</h2>
+        <span id="diag-summary" class="mono-meta">Waiting for telemetry</span>
+      </div>
+      <div id="hw-grid" class="hw-grid">
+        <div class="hw-item"><span class="hw-k">SOC</span><span id="hw-soc" class="hw-v">—</span></div>
+        <div class="hw-item"><span class="hw-k">FLASH</span><span id="hw-flash" class="hw-v">—</span></div>
+        <div class="hw-item"><span class="hw-k">PSRAM</span><span id="hw-psram" class="hw-v">—</span></div>
+        <div class="hw-item"><span class="hw-k">IDF / GCC</span><span id="hw-idf" class="hw-v">—</span></div>
+        <div class="hw-item"><span class="hw-k">PSRAM INTEGRITY</span><span id="hw-psram-test" class="hw-v">—</span></div>
+        <div class="hw-item"><span class="hw-k">GPIO33-37 / EFUSE</span><span id="hw-safety" class="hw-v">LOCKED / 0 WRITES</span></div>
+      </div>
+    </section>
+
+    <!-- TinyML & Miniature Transformer Comparison -->
+    <section class="panel" aria-label="TinyML & Miniature Transformer Comparison">
+      <div class="panel-head">
+        <h2>TINYML &amp; MINIATURE TRANSFORMER</h2>
+        <span class="mono-meta">INT8 DETERMINISTIC ORACLE</span>
+      </div>
+      <div class="table-wrap">
+        <table id="tinyml-table">
+          <thead>
+            <tr>
+              <th>RUNTIME / MODEL</th>
+              <th>VARIANT</th>
+              <th>P50 (ms)</th>
+              <th>P95 (ms)</th>
+              <th>P99 (ms)</th>
+              <th>SPEEDUP</th>
+              <th>MEMORY</th>
+              <th>CLASS</th>
+            </tr>
+          </thead>
+          <tbody id="tinyml-tbody">
+            <tr><td colspan="8" class="empty-cell">No TinyML results ingested yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Systems Benchmark Results -->
+    <section class="panel" aria-label="Benchmark Results">
+      <div class="panel-head">
+        <h2>SYSTEMS BENCHMARK SUITE</h2>
+        <span id="bench-count" class="mono-meta">0 RECORDS</span>
+      </div>
+      <div class="table-wrap">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th>SUITE</th>
+              <th>CASE / SCOPE</th>
+              <th>P50</th>
+              <th>P95</th>
+              <th>P99</th>
+              <th>MIN / MAX</th>
+              <th>STDDEV</th>
+              <th>N</th>
+              <th>CLASS</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tbody">
+            <tr><td colspan="9" class="empty-cell">No benchmark runs ingested yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Historical Run Comparison -->
+    <section class="panel" aria-label="Historical Run Comparison">
+      <div class="panel-head">
+        <h2>HISTORICAL RUN COMPARISON</h2>
+        <div class="compare-controls">
+          <label for="run-a">RUN A</label>
+          <select id="run-a" aria-label="Select Run A"></select>
+          <label for="run-b">RUN B</label>
+          <select id="run-b" aria-label="Select Run B"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="compare-table">
+          <thead>
+            <tr>
+              <th>METRIC</th>
+              <th>RUN A</th>
+              <th>RUN B</th>
+              <th>DELTA</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <tr><td colspan="4" class="empty-cell">Select two runs to compare.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
