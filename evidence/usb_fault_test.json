@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "port": "/dev/ttyACM0",
+  "boot_id_before_reset": "dad4049dc636b6b9",
+  "boot_id_after_reset": "cce57ea4fbd7f9c7",
+  "crc_errors": 0,
+  "parse_errors": 0,
+  "http_remained_responsive_during_disconnect": true,
+  "timeline": [
+    {
+      "phase": "initial_online",
+      "utc": "2026-11-24T14:15:58.471418+00:00",
+      "http_ms": 1.43,
+      "live_status": "ONLINE",
+      "telemetry_source": "live",
+      "boot_id": "dad4049dc636b6b9",
+      "accepted_total": 3
+    },
+    {
+      "phase": "disconnected_responsive",
+      "utc": "2026-11-24T14:15:58.717432+00:00",
+      "http_ms": 1.23,
+      "live_status": "OFFLINE",
+      "serial_connected": false
+    },
+    {
+      "phase": "reconnected_new_boot",
+      "utc": "2026-11-24T14:16:00.327383+00:00",
+      "http_ms": 1.34,
+      "live_status": "ONLINE",
+      "telemetry_source": "live",
+      "boot_id": "cce57ea4fbd7f9c7",
+      "distinct_boots": [
+        "cce57ea4fbd7f9c7",
+        "dad4049dc636b6b9"
+      ],
+      "diagnostics": {
+        "id": 1,
+        "accepted_total": 4,
+        "duplicate_total": 0,
+        "crc_error_total": 0,
+        "parse_error_total": 0,
+        "seq_gap_total": 0,
+        "last_live_at": 1795529760.3249867
+      }
+    }
+  ]
+}

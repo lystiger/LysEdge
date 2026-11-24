@@ -1,4 +1,5 @@
 espefuse v5.7.0
+NOTE: Pre-connection option "no-reset" was selected. Connection may fail if the chip is not in bootloader or flasher stub mode.
 Connecting...
 
 === Run "summary" command ===

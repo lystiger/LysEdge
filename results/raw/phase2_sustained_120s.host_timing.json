@@ -1,0 +1,2474 @@
+{
+  "raw_file": "phase2_sustained_120s.jsonl",
+  "port": "/dev/ttyACM0",
+  "command": "bench sustained 120",
+  "utc_start": "2026-11-24T14:13:55.880238+00:00",
+  "utc_end": "2026-11-24T14:15:57.128018+00:00",
+  "command_sent_offset_s": 0.4064,
+  "host_elapsed_s": 121.2478,
+  "completed": true,
+  "accepted_frames": 246,
+  "errors": 0,
+  "frames": [
+    {
+      "seq": 1,
+      "type": "boot",
+      "tag": "boot",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-r0",
+      "device_ts_ms": 504,
+      "host_elapsed_s": 1.1574,
+      "host_utc": "2026-11-24T14:13:57.037731+00:00"
+    },
+    {
+      "seq": 2,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-r0",
+      "device_ts_ms": 510,
+      "host_elapsed_s": 1.1575,
+      "host_utc": "2026-11-24T14:13:57.037857+00:00"
+    },
+    {
+      "seq": 3,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-r0",
+      "device_ts_ms": 529,
+      "host_elapsed_s": 1.1576,
+      "host_utc": "2026-11-24T14:13:57.037906+00:00"
+    },
+    {
+      "seq": 4,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 535,
+      "host_elapsed_s": 1.1577,
+      "host_utc": "2026-11-24T14:13:57.037953+00:00"
+    },
+    {
+      "seq": 5,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 1555,
+      "host_elapsed_s": 2.159,
+      "host_utc": "2026-11-24T14:13:58.039293+00:00"
+    },
+    {
+      "seq": 6,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 1575,
+      "host_elapsed_s": 2.1591,
+      "host_utc": "2026-11-24T14:13:58.039357+00:00"
+    },
+    {
+      "seq": 7,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 2558,
+      "host_elapsed_s": 3.1616,
+      "host_utc": "2026-11-24T14:13:59.041880+00:00"
+    },
+    {
+      "seq": 8,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 2578,
+      "host_elapsed_s": 3.1617,
+      "host_utc": "2026-11-24T14:13:59.041940+00:00"
+    },
+    {
+      "seq": 9,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 3560,
+      "host_elapsed_s": 4.1639,
+      "host_utc": "2026-11-24T14:14:00.044233+00:00"
+    },
+    {
+      "seq": 10,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 3580,
+      "host_elapsed_s": 4.164,
+      "host_utc": "2026-11-24T14:14:00.044293+00:00"
+    },
+    {
+      "seq": 11,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 4563,
+      "host_elapsed_s": 5.1665,
+      "host_utc": "2026-11-24T14:14:01.046869+00:00"
+    },
+    {
+      "seq": 12,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 4583,
+      "host_elapsed_s": 5.1667,
+      "host_utc": "2026-11-24T14:14:01.046933+00:00"
+    },
+    {
+      "seq": 13,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 5565,
+      "host_elapsed_s": 6.169,
+      "host_utc": "2026-11-24T14:14:02.049362+00:00"
+    },
+    {
+      "seq": 14,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 5585,
+      "host_elapsed_s": 6.1692,
+      "host_utc": "2026-11-24T14:14:02.049419+00:00"
+    },
+    {
+      "seq": 15,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 6555,
+      "host_elapsed_s": 7.1709,
+      "host_utc": "2026-11-24T14:14:03.051267+00:00"
+    },
+    {
+      "seq": 16,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 6575,
+      "host_elapsed_s": 7.1711,
+      "host_utc": "2026-11-24T14:14:03.051328+00:00"
+    },
+    {
+      "seq": 17,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 7558,
+      "host_elapsed_s": 8.1744,
+      "host_utc": "2026-11-24T14:14:04.054779+00:00"
+    },
+    {
+      "seq": 18,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 7579,
+      "host_elapsed_s": 8.1746,
+      "host_utc": "2026-11-24T14:14:04.054847+00:00"
+    },
+    {
+      "seq": 19,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 8562,
+      "host_elapsed_s": 9.1774,
+      "host_utc": "2026-11-24T14:14:05.057740+00:00"
+    },
+    {
+      "seq": 20,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 8582,
+      "host_elapsed_s": 9.1775,
+      "host_utc": "2026-11-24T14:14:05.057800+00:00"
+    },
+    {
+      "seq": 21,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 9564,
+      "host_elapsed_s": 10.1821,
+      "host_utc": "2026-11-24T14:14:06.062466+00:00"
+    },
+    {
+      "seq": 22,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 9584,
+      "host_elapsed_s": 10.1823,
+      "host_utc": "2026-11-24T14:14:06.062560+00:00"
+    },
+    {
+      "seq": 23,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 10566,
+      "host_elapsed_s": 11.1844,
+      "host_utc": "2026-11-24T14:14:07.064686+00:00"
+    },
+    {
+      "seq": 24,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 10587,
+      "host_elapsed_s": 11.1845,
+      "host_utc": "2026-11-24T14:14:07.064748+00:00"
+    },
+    {
+      "seq": 25,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 11557,
+      "host_elapsed_s": 12.1871,
+      "host_utc": "2026-11-24T14:14:08.067398+00:00"
+    },
+    {
+      "seq": 26,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 11577,
+      "host_elapsed_s": 12.1872,
+      "host_utc": "2026-11-24T14:14:08.067464+00:00"
+    },
+    {
+      "seq": 27,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 12559,
+      "host_elapsed_s": 13.1894,
+      "host_utc": "2026-11-24T14:14:09.069690+00:00"
+    },
+    {
+      "seq": 28,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 12580,
+      "host_elapsed_s": 13.1895,
+      "host_utc": "2026-11-24T14:14:09.069773+00:00"
+    },
+    {
+      "seq": 29,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 13563,
+      "host_elapsed_s": 14.1927,
+      "host_utc": "2026-11-24T14:14:10.072998+00:00"
+    },
+    {
+      "seq": 30,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 13583,
+      "host_elapsed_s": 14.1928,
+      "host_utc": "2026-11-24T14:14:10.073074+00:00"
+    },
+    {
+      "seq": 31,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 14566,
+      "host_elapsed_s": 15.1962,
+      "host_utc": "2026-11-24T14:14:11.076500+00:00"
+    },
+    {
+      "seq": 32,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 14586,
+      "host_elapsed_s": 15.1963,
+      "host_utc": "2026-11-24T14:14:11.076580+00:00"
+    },
+    {
+      "seq": 33,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 15556,
+      "host_elapsed_s": 16.1985,
+      "host_utc": "2026-11-24T14:14:12.078783+00:00"
+    },
+    {
+      "seq": 34,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 15576,
+      "host_elapsed_s": 16.1986,
+      "host_utc": "2026-11-24T14:14:12.078848+00:00"
+    },
+    {
+      "seq": 35,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 16558,
+      "host_elapsed_s": 17.2021,
+      "host_utc": "2026-11-24T14:14:13.082466+00:00"
+    },
+    {
+      "seq": 36,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 16579,
+      "host_elapsed_s": 17.2023,
+      "host_utc": "2026-11-24T14:14:13.082582+00:00"
+    },
+    {
+      "seq": 37,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 17561,
+      "host_elapsed_s": 18.2054,
+      "host_utc": "2026-11-24T14:14:14.085797+00:00"
+    },
+    {
+      "seq": 38,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 17581,
+      "host_elapsed_s": 18.2056,
+      "host_utc": "2026-11-24T14:14:14.085876+00:00"
+    },
+    {
+      "seq": 39,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 18563,
+      "host_elapsed_s": 19.2077,
+      "host_utc": "2026-11-24T14:14:15.088043+00:00"
+    },
+    {
+      "seq": 40,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 18584,
+      "host_elapsed_s": 19.2078,
+      "host_utc": "2026-11-24T14:14:15.088119+00:00"
+    },
+    {
+      "seq": 41,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 19566,
+      "host_elapsed_s": 20.2094,
+      "host_utc": "2026-11-24T14:14:16.089756+00:00"
+    },
+    {
+      "seq": 42,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 19587,
+      "host_elapsed_s": 20.2096,
+      "host_utc": "2026-11-24T14:14:16.089818+00:00"
+    },
+    {
+      "seq": 43,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 20556,
+      "host_elapsed_s": 21.2117,
+      "host_utc": "2026-11-24T14:14:17.091976+00:00"
+    },
+    {
+      "seq": 44,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 20576,
+      "host_elapsed_s": 21.2118,
+      "host_utc": "2026-11-24T14:14:17.092037+00:00"
+    },
+    {
+      "seq": 45,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 21558,
+      "host_elapsed_s": 22.2156,
+      "host_utc": "2026-11-24T14:14:18.095910+00:00"
+    },
+    {
+      "seq": 46,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 21578,
+      "host_elapsed_s": 22.2157,
+      "host_utc": "2026-11-24T14:14:18.096005+00:00"
+    },
+    {
+      "seq": 47,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 22560,
+      "host_elapsed_s": 23.2183,
+      "host_utc": "2026-11-24T14:14:19.098651+00:00"
+    },
+    {
+      "seq": 48,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 22580,
+      "host_elapsed_s": 23.2184,
+      "host_utc": "2026-11-24T14:14:19.098707+00:00"
+    },
+    {
+      "seq": 49,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 23562,
+      "host_elapsed_s": 24.2208,
+      "host_utc": "2026-11-24T14:14:20.101214+00:00"
+    },
+    {
+      "seq": 50,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 23583,
+      "host_elapsed_s": 24.221,
+      "host_utc": "2026-11-24T14:14:20.101288+00:00"
+    },
+    {
+      "seq": 51,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 24565,
+      "host_elapsed_s": 25.2243,
+      "host_utc": "2026-11-24T14:14:21.104684+00:00"
+    },
+    {
+      "seq": 52,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 24586,
+      "host_elapsed_s": 25.2245,
+      "host_utc": "2026-11-24T14:14:21.104746+00:00"
+    },
+    {
+      "seq": 53,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 25555,
+      "host_elapsed_s": 26.2276,
+      "host_utc": "2026-11-24T14:14:22.107927+00:00"
+    },
+    {
+      "seq": 54,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 25576,
+      "host_elapsed_s": 26.2277,
+      "host_utc": "2026-11-24T14:14:22.107978+00:00"
+    },
+    {
+      "seq": 55,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 26558,
+      "host_elapsed_s": 27.2305,
+      "host_utc": "2026-11-24T14:14:23.110910+00:00"
+    },
+    {
+      "seq": 56,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 26578,
+      "host_elapsed_s": 27.2307,
+      "host_utc": "2026-11-24T14:14:23.110986+00:00"
+    },
+    {
+      "seq": 57,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 27560,
+      "host_elapsed_s": 28.2343,
+      "host_utc": "2026-11-24T14:14:24.114675+00:00"
+    },
+    {
+      "seq": 58,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 27581,
+      "host_elapsed_s": 28.2345,
+      "host_utc": "2026-11-24T14:14:24.114740+00:00"
+    },
+    {
+      "seq": 59,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 28563,
+      "host_elapsed_s": 29.2385,
+      "host_utc": "2026-11-24T14:14:25.118825+00:00"
+    },
+    {
+      "seq": 60,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 28584,
+      "host_elapsed_s": 29.2386,
+      "host_utc": "2026-11-24T14:14:25.118896+00:00"
+    },
+    {
+      "seq": 61,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 29566,
+      "host_elapsed_s": 30.2407,
+      "host_utc": "2026-11-24T14:14:26.121078+00:00"
+    },
+    {
+      "seq": 62,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 29586,
+      "host_elapsed_s": 30.2409,
+      "host_utc": "2026-11-24T14:14:26.121141+00:00"
+    },
+    {
+      "seq": 63,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 30555,
+      "host_elapsed_s": 31.2425,
+      "host_utc": "2026-11-24T14:14:27.122853+00:00"
+    },
+    {
+      "seq": 64,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 30576,
+      "host_elapsed_s": 31.2426,
+      "host_utc": "2026-11-24T14:14:27.122908+00:00"
+    },
+    {
+      "seq": 65,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 31559,
+      "host_elapsed_s": 32.2455,
+      "host_utc": "2026-11-24T14:14:28.125835+00:00"
+    },
+    {
+      "seq": 66,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 31580,
+      "host_elapsed_s": 32.2456,
+      "host_utc": "2026-11-24T14:14:28.125897+00:00"
+    },
+    {
+      "seq": 67,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 32562,
+      "host_elapsed_s": 33.2485,
+      "host_utc": "2026-11-24T14:14:29.128786+00:00"
+    },
+    {
+      "seq": 68,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 32583,
+      "host_elapsed_s": 33.2486,
+      "host_utc": "2026-11-24T14:14:29.128847+00:00"
+    },
+    {
+      "seq": 69,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 33565,
+      "host_elapsed_s": 34.251,
+      "host_utc": "2026-11-24T14:14:30.131361+00:00"
+    },
+    {
+      "seq": 70,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 33584,
+      "host_elapsed_s": 34.2512,
+      "host_utc": "2026-11-24T14:14:30.131451+00:00"
+    },
+    {
+      "seq": 71,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 34566,
+      "host_elapsed_s": 35.2543,
+      "host_utc": "2026-11-24T14:14:31.134691+00:00"
+    },
+    {
+      "seq": 72,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 34587,
+      "host_elapsed_s": 35.2545,
+      "host_utc": "2026-11-24T14:14:31.134760+00:00"
+    },
+    {
+      "seq": 73,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 35556,
+      "host_elapsed_s": 36.2578,
+      "host_utc": "2026-11-24T14:14:32.138133+00:00"
+    },
+    {
+      "seq": 74,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 35576,
+      "host_elapsed_s": 36.2579,
+      "host_utc": "2026-11-24T14:14:32.138198+00:00"
+    },
+    {
+      "seq": 75,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 36558,
+      "host_elapsed_s": 37.2606,
+      "host_utc": "2026-11-24T14:14:33.140940+00:00"
+    },
+    {
+      "seq": 76,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 36578,
+      "host_elapsed_s": 37.2607,
+      "host_utc": "2026-11-24T14:14:33.141006+00:00"
+    },
+    {
+      "seq": 77,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 37560,
+      "host_elapsed_s": 38.262,
+      "host_utc": "2026-11-24T14:14:34.142374+00:00"
+    },
+    {
+      "seq": 78,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 37581,
+      "host_elapsed_s": 38.2622,
+      "host_utc": "2026-11-24T14:14:34.142447+00:00"
+    },
+    {
+      "seq": 79,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 38564,
+      "host_elapsed_s": 39.2649,
+      "host_utc": "2026-11-24T14:14:35.145265+00:00"
+    },
+    {
+      "seq": 80,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 38585,
+      "host_elapsed_s": 39.2651,
+      "host_utc": "2026-11-24T14:14:35.145343+00:00"
+    },
+    {
+      "seq": 81,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 39554,
+      "host_elapsed_s": 40.2674,
+      "host_utc": "2026-11-24T14:14:36.147732+00:00"
+    },
+    {
+      "seq": 82,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 39574,
+      "host_elapsed_s": 40.2675,
+      "host_utc": "2026-11-24T14:14:36.147801+00:00"
+    },
+    {
+      "seq": 83,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 40556,
+      "host_elapsed_s": 41.2716,
+      "host_utc": "2026-11-24T14:14:37.151936+00:00"
+    },
+    {
+      "seq": 84,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 40576,
+      "host_elapsed_s": 41.2717,
+      "host_utc": "2026-11-24T14:14:37.151999+00:00"
+    },
+    {
+      "seq": 85,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 41558,
+      "host_elapsed_s": 42.2741,
+      "host_utc": "2026-11-24T14:14:38.154430+00:00"
+    },
+    {
+      "seq": 86,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 41579,
+      "host_elapsed_s": 42.2742,
+      "host_utc": "2026-11-24T14:14:38.154492+00:00"
+    },
+    {
+      "seq": 87,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 42561,
+      "host_elapsed_s": 43.2775,
+      "host_utc": "2026-11-24T14:14:39.157788+00:00"
+    },
+    {
+      "seq": 88,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 42581,
+      "host_elapsed_s": 43.2776,
+      "host_utc": "2026-11-24T14:14:39.157850+00:00"
+    },
+    {
+      "seq": 89,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 43563,
+      "host_elapsed_s": 44.2814,
+      "host_utc": "2026-11-24T14:14:40.161808+00:00"
+    },
+    {
+      "seq": 90,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 43583,
+      "host_elapsed_s": 44.2816,
+      "host_utc": "2026-11-24T14:14:40.161894+00:00"
+    },
+    {
+      "seq": 91,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 44565,
+      "host_elapsed_s": 45.2852,
+      "host_utc": "2026-11-24T14:14:41.165500+00:00"
+    },
+    {
+      "seq": 92,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 44585,
+      "host_elapsed_s": 45.2853,
+      "host_utc": "2026-11-24T14:14:41.165582+00:00"
+    },
+    {
+      "seq": 93,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 45555,
+      "host_elapsed_s": 46.2867,
+      "host_utc": "2026-11-24T14:14:42.167041+00:00"
+    },
+    {
+      "seq": 94,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 45575,
+      "host_elapsed_s": 46.2868,
+      "host_utc": "2026-11-24T14:14:42.167099+00:00"
+    },
+    {
+      "seq": 95,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 46557,
+      "host_elapsed_s": 47.288,
+      "host_utc": "2026-11-24T14:14:43.168335+00:00"
+    },
+    {
+      "seq": 96,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 46578,
+      "host_elapsed_s": 47.2881,
+      "host_utc": "2026-11-24T14:14:43.168401+00:00"
+    },
+    {
+      "seq": 97,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 47560,
+      "host_elapsed_s": 48.2915,
+      "host_utc": "2026-11-24T14:14:44.171830+00:00"
+    },
+    {
+      "seq": 98,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 47581,
+      "host_elapsed_s": 48.2916,
+      "host_utc": "2026-11-24T14:14:44.171881+00:00"
+    },
+    {
+      "seq": 99,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 48563,
+      "host_elapsed_s": 49.294,
+      "host_utc": "2026-11-24T14:14:45.174274+00:00"
+    },
+    {
+      "seq": 100,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 48583,
+      "host_elapsed_s": 49.2941,
+      "host_utc": "2026-11-24T14:14:45.174346+00:00"
+    },
+    {
+      "seq": 101,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 49565,
+      "host_elapsed_s": 50.297,
+      "host_utc": "2026-11-24T14:14:46.177359+00:00"
+    },
+    {
+      "seq": 102,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 49585,
+      "host_elapsed_s": 50.2972,
+      "host_utc": "2026-11-24T14:14:46.177423+00:00"
+    },
+    {
+      "seq": 103,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 50554,
+      "host_elapsed_s": 51.3,
+      "host_utc": "2026-11-24T14:14:47.180393+00:00"
+    },
+    {
+      "seq": 104,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 50575,
+      "host_elapsed_s": 51.3002,
+      "host_utc": "2026-11-24T14:14:47.180491+00:00"
+    },
+    {
+      "seq": 105,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 51558,
+      "host_elapsed_s": 52.304,
+      "host_utc": "2026-11-24T14:14:48.184278+00:00"
+    },
+    {
+      "seq": 106,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 51578,
+      "host_elapsed_s": 52.3041,
+      "host_utc": "2026-11-24T14:14:48.184343+00:00"
+    },
+    {
+      "seq": 107,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 52560,
+      "host_elapsed_s": 53.3065,
+      "host_utc": "2026-11-24T14:14:49.186795+00:00"
+    },
+    {
+      "seq": 108,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 52581,
+      "host_elapsed_s": 53.3066,
+      "host_utc": "2026-11-24T14:14:49.186861+00:00"
+    },
+    {
+      "seq": 109,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 53563,
+      "host_elapsed_s": 54.3091,
+      "host_utc": "2026-11-24T14:14:50.189379+00:00"
+    },
+    {
+      "seq": 110,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 53583,
+      "host_elapsed_s": 54.3092,
+      "host_utc": "2026-11-24T14:14:50.189443+00:00"
+    },
+    {
+      "seq": 111,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 54565,
+      "host_elapsed_s": 55.3123,
+      "host_utc": "2026-11-24T14:14:51.192652+00:00"
+    },
+    {
+      "seq": 112,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 54585,
+      "host_elapsed_s": 55.3125,
+      "host_utc": "2026-11-24T14:14:51.192733+00:00"
+    },
+    {
+      "seq": 113,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 55554,
+      "host_elapsed_s": 56.0642,
+      "host_utc": "2026-11-24T14:14:51.944551+00:00"
+    },
+    {
+      "seq": 114,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 55574,
+      "host_elapsed_s": 56.3149,
+      "host_utc": "2026-11-24T14:14:52.195201+00:00"
+    },
+    {
+      "seq": 115,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 56557,
+      "host_elapsed_s": 57.0672,
+      "host_utc": "2026-11-24T14:14:52.947504+00:00"
+    },
+    {
+      "seq": 116,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 56577,
+      "host_elapsed_s": 57.3183,
+      "host_utc": "2026-11-24T14:14:53.198697+00:00"
+    },
+    {
+      "seq": 117,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 57560,
+      "host_elapsed_s": 58.0703,
+      "host_utc": "2026-11-24T14:14:53.950608+00:00"
+    },
+    {
+      "seq": 118,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 57580,
+      "host_elapsed_s": 58.3208,
+      "host_utc": "2026-11-24T14:14:54.201322+00:00"
+    },
+    {
+      "seq": 119,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 58563,
+      "host_elapsed_s": 59.0719,
+      "host_utc": "2026-11-24T14:14:54.952221+00:00"
+    },
+    {
+      "seq": 120,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 58584,
+      "host_elapsed_s": 59.3227,
+      "host_utc": "2026-11-24T14:14:55.203079+00:00"
+    },
+    {
+      "seq": 121,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 59566,
+      "host_elapsed_s": 60.0744,
+      "host_utc": "2026-11-24T14:14:55.954740+00:00"
+    },
+    {
+      "seq": 122,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 59586,
+      "host_elapsed_s": 60.3248,
+      "host_utc": "2026-11-24T14:14:56.205131+00:00"
+    },
+    {
+      "seq": 123,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 60555,
+      "host_elapsed_s": 61.0771,
+      "host_utc": "2026-11-24T14:14:56.957455+00:00"
+    },
+    {
+      "seq": 124,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 60575,
+      "host_elapsed_s": 61.0773,
+      "host_utc": "2026-11-24T14:14:56.957515+00:00"
+    },
+    {
+      "seq": 125,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 61557,
+      "host_elapsed_s": 62.0793,
+      "host_utc": "2026-11-24T14:14:57.959604+00:00"
+    },
+    {
+      "seq": 126,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 61577,
+      "host_elapsed_s": 62.0794,
+      "host_utc": "2026-11-24T14:14:57.959676+00:00"
+    },
+    {
+      "seq": 127,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 62560,
+      "host_elapsed_s": 63.0807,
+      "host_utc": "2026-11-24T14:14:58.961032+00:00"
+    },
+    {
+      "seq": 128,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 62580,
+      "host_elapsed_s": 63.0808,
+      "host_utc": "2026-11-24T14:14:58.961102+00:00"
+    },
+    {
+      "seq": 129,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 63562,
+      "host_elapsed_s": 64.0818,
+      "host_utc": "2026-11-24T14:14:59.962172+00:00"
+    },
+    {
+      "seq": 130,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 63582,
+      "host_elapsed_s": 64.082,
+      "host_utc": "2026-11-24T14:14:59.962236+00:00"
+    },
+    {
+      "seq": 131,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 64564,
+      "host_elapsed_s": 65.085,
+      "host_utc": "2026-11-24T14:15:00.965283+00:00"
+    },
+    {
+      "seq": 132,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 64584,
+      "host_elapsed_s": 65.0851,
+      "host_utc": "2026-11-24T14:15:00.965351+00:00"
+    },
+    {
+      "seq": 133,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 65566,
+      "host_elapsed_s": 66.0876,
+      "host_utc": "2026-11-24T14:15:01.967950+00:00"
+    },
+    {
+      "seq": 134,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 65586,
+      "host_elapsed_s": 66.0877,
+      "host_utc": "2026-11-24T14:15:01.968009+00:00"
+    },
+    {
+      "seq": 135,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 66555,
+      "host_elapsed_s": 67.0894,
+      "host_utc": "2026-11-24T14:15:02.969765+00:00"
+    },
+    {
+      "seq": 136,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 66575,
+      "host_elapsed_s": 67.0896,
+      "host_utc": "2026-11-24T14:15:02.969824+00:00"
+    },
+    {
+      "seq": 137,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 67557,
+      "host_elapsed_s": 68.0933,
+      "host_utc": "2026-11-24T14:15:03.973679+00:00"
+    },
+    {
+      "seq": 138,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 67578,
+      "host_elapsed_s": 68.0935,
+      "host_utc": "2026-11-24T14:15:03.973750+00:00"
+    },
+    {
+      "seq": 139,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 68561,
+      "host_elapsed_s": 69.0974,
+      "host_utc": "2026-11-24T14:15:04.977798+00:00"
+    },
+    {
+      "seq": 140,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 68581,
+      "host_elapsed_s": 69.0976,
+      "host_utc": "2026-11-24T14:15:04.977882+00:00"
+    },
+    {
+      "seq": 141,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 69563,
+      "host_elapsed_s": 70.1003,
+      "host_utc": "2026-11-24T14:15:05.980681+00:00"
+    },
+    {
+      "seq": 142,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 69583,
+      "host_elapsed_s": 70.1005,
+      "host_utc": "2026-11-24T14:15:05.980747+00:00"
+    },
+    {
+      "seq": 143,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 70565,
+      "host_elapsed_s": 71.103,
+      "host_utc": "2026-11-24T14:15:06.983426+00:00"
+    },
+    {
+      "seq": 144,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 70585,
+      "host_elapsed_s": 71.1032,
+      "host_utc": "2026-11-24T14:15:06.983528+00:00"
+    },
+    {
+      "seq": 145,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 71554,
+      "host_elapsed_s": 72.1055,
+      "host_utc": "2026-11-24T14:15:07.985871+00:00"
+    },
+    {
+      "seq": 146,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 71574,
+      "host_elapsed_s": 72.1057,
+      "host_utc": "2026-11-24T14:15:07.985937+00:00"
+    },
+    {
+      "seq": 147,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 72556,
+      "host_elapsed_s": 73.1083,
+      "host_utc": "2026-11-24T14:15:08.988634+00:00"
+    },
+    {
+      "seq": 148,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 72576,
+      "host_elapsed_s": 73.1084,
+      "host_utc": "2026-11-24T14:15:08.988698+00:00"
+    },
+    {
+      "seq": 149,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 73559,
+      "host_elapsed_s": 74.1108,
+      "host_utc": "2026-11-24T14:15:09.991157+00:00"
+    },
+    {
+      "seq": 150,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 73579,
+      "host_elapsed_s": 74.111,
+      "host_utc": "2026-11-24T14:15:09.991226+00:00"
+    },
+    {
+      "seq": 151,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 74561,
+      "host_elapsed_s": 75.1138,
+      "host_utc": "2026-11-24T14:15:10.994139+00:00"
+    },
+    {
+      "seq": 152,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 74581,
+      "host_elapsed_s": 75.114,
+      "host_utc": "2026-11-24T14:15:10.994224+00:00"
+    },
+    {
+      "seq": 153,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 75563,
+      "host_elapsed_s": 76.117,
+      "host_utc": "2026-11-24T14:15:11.997331+00:00"
+    },
+    {
+      "seq": 154,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 75583,
+      "host_elapsed_s": 76.1171,
+      "host_utc": "2026-11-24T14:15:11.997393+00:00"
+    },
+    {
+      "seq": 155,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 76565,
+      "host_elapsed_s": 77.1196,
+      "host_utc": "2026-11-24T14:15:12.999938+00:00"
+    },
+    {
+      "seq": 156,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 76586,
+      "host_elapsed_s": 77.1197,
+      "host_utc": "2026-11-24T14:15:13.000004+00:00"
+    },
+    {
+      "seq": 157,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 77555,
+      "host_elapsed_s": 78.122,
+      "host_utc": "2026-11-24T14:15:14.002357+00:00"
+    },
+    {
+      "seq": 158,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 77575,
+      "host_elapsed_s": 78.1222,
+      "host_utc": "2026-11-24T14:15:14.002433+00:00"
+    },
+    {
+      "seq": 159,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 78557,
+      "host_elapsed_s": 79.1252,
+      "host_utc": "2026-11-24T14:15:15.005599+00:00"
+    },
+    {
+      "seq": 160,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 78577,
+      "host_elapsed_s": 79.1254,
+      "host_utc": "2026-11-24T14:15:15.005699+00:00"
+    },
+    {
+      "seq": 161,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 79559,
+      "host_elapsed_s": 80.1297,
+      "host_utc": "2026-11-24T14:15:16.009989+00:00"
+    },
+    {
+      "seq": 162,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 79580,
+      "host_elapsed_s": 80.1298,
+      "host_utc": "2026-11-24T14:15:16.010065+00:00"
+    },
+    {
+      "seq": 163,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 80562,
+      "host_elapsed_s": 81.1332,
+      "host_utc": "2026-11-24T14:15:17.013631+00:00"
+    },
+    {
+      "seq": 164,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 80582,
+      "host_elapsed_s": 81.1334,
+      "host_utc": "2026-11-24T14:15:17.013700+00:00"
+    },
+    {
+      "seq": 165,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 81565,
+      "host_elapsed_s": 82.1355,
+      "host_utc": "2026-11-24T14:15:18.015859+00:00"
+    },
+    {
+      "seq": 166,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 81585,
+      "host_elapsed_s": 82.1357,
+      "host_utc": "2026-11-24T14:15:18.015923+00:00"
+    },
+    {
+      "seq": 167,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 82554,
+      "host_elapsed_s": 83.1385,
+      "host_utc": "2026-11-24T14:15:19.018870+00:00"
+    },
+    {
+      "seq": 168,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 82575,
+      "host_elapsed_s": 83.1387,
+      "host_utc": "2026-11-24T14:15:19.018957+00:00"
+    },
+    {
+      "seq": 169,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 83557,
+      "host_elapsed_s": 84.1416,
+      "host_utc": "2026-11-24T14:15:20.021978+00:00"
+    },
+    {
+      "seq": 170,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 83577,
+      "host_elapsed_s": 84.1418,
+      "host_utc": "2026-11-24T14:15:20.022069+00:00"
+    },
+    {
+      "seq": 171,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 84559,
+      "host_elapsed_s": 85.1428,
+      "host_utc": "2026-11-24T14:15:21.023178+00:00"
+    },
+    {
+      "seq": 172,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 84580,
+      "host_elapsed_s": 85.143,
+      "host_utc": "2026-11-24T14:15:21.023248+00:00"
+    },
+    {
+      "seq": 173,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 85562,
+      "host_elapsed_s": 86.1463,
+      "host_utc": "2026-11-24T14:15:22.026760+00:00"
+    },
+    {
+      "seq": 174,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 85583,
+      "host_elapsed_s": 86.1466,
+      "host_utc": "2026-11-24T14:15:22.026849+00:00"
+    },
+    {
+      "seq": 175,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 86565,
+      "host_elapsed_s": 87.1493,
+      "host_utc": "2026-11-24T14:15:23.029628+00:00"
+    },
+    {
+      "seq": 176,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 86585,
+      "host_elapsed_s": 87.1494,
+      "host_utc": "2026-11-24T14:15:23.029708+00:00"
+    },
+    {
+      "seq": 177,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 87554,
+      "host_elapsed_s": 88.1513,
+      "host_utc": "2026-11-24T14:15:24.031708+00:00"
+    },
+    {
+      "seq": 178,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 87574,
+      "host_elapsed_s": 88.1515,
+      "host_utc": "2026-11-24T14:15:24.031810+00:00"
+    },
+    {
+      "seq": 179,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 88556,
+      "host_elapsed_s": 89.155,
+      "host_utc": "2026-11-24T14:15:25.035375+00:00"
+    },
+    {
+      "seq": 180,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 88576,
+      "host_elapsed_s": 89.1552,
+      "host_utc": "2026-11-24T14:15:25.035442+00:00"
+    },
+    {
+      "seq": 181,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 89559,
+      "host_elapsed_s": 90.1584,
+      "host_utc": "2026-11-24T14:15:26.038690+00:00"
+    },
+    {
+      "seq": 182,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 89580,
+      "host_elapsed_s": 90.1585,
+      "host_utc": "2026-11-24T14:15:26.038752+00:00"
+    },
+    {
+      "seq": 183,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 90562,
+      "host_elapsed_s": 91.1621,
+      "host_utc": "2026-11-24T14:15:27.042431+00:00"
+    },
+    {
+      "seq": 184,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 90582,
+      "host_elapsed_s": 91.1622,
+      "host_utc": "2026-11-24T14:15:27.042494+00:00"
+    },
+    {
+      "seq": 185,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 91564,
+      "host_elapsed_s": 92.1638,
+      "host_utc": "2026-11-24T14:15:28.044154+00:00"
+    },
+    {
+      "seq": 186,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 91584,
+      "host_elapsed_s": 92.164,
+      "host_utc": "2026-11-24T14:15:28.044212+00:00"
+    },
+    {
+      "seq": 187,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 92566,
+      "host_elapsed_s": 93.1677,
+      "host_utc": "2026-11-24T14:15:29.048086+00:00"
+    },
+    {
+      "seq": 188,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 92587,
+      "host_elapsed_s": 93.1679,
+      "host_utc": "2026-11-24T14:15:29.048171+00:00"
+    },
+    {
+      "seq": 189,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 93556,
+      "host_elapsed_s": 94.1708,
+      "host_utc": "2026-11-24T14:15:30.051101+00:00"
+    },
+    {
+      "seq": 190,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 93576,
+      "host_elapsed_s": 94.1709,
+      "host_utc": "2026-11-24T14:15:30.051165+00:00"
+    },
+    {
+      "seq": 191,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 94558,
+      "host_elapsed_s": 95.1732,
+      "host_utc": "2026-11-24T14:15:31.053495+00:00"
+    },
+    {
+      "seq": 192,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 94578,
+      "host_elapsed_s": 95.1733,
+      "host_utc": "2026-11-24T14:15:31.053564+00:00"
+    },
+    {
+      "seq": 193,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 95560,
+      "host_elapsed_s": 96.1761,
+      "host_utc": "2026-11-24T14:15:32.056414+00:00"
+    },
+    {
+      "seq": 194,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 95580,
+      "host_elapsed_s": 96.1762,
+      "host_utc": "2026-11-24T14:15:32.056486+00:00"
+    },
+    {
+      "seq": 195,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 96563,
+      "host_elapsed_s": 97.1785,
+      "host_utc": "2026-11-24T14:15:33.058856+00:00"
+    },
+    {
+      "seq": 196,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 96583,
+      "host_elapsed_s": 97.1787,
+      "host_utc": "2026-11-24T14:15:33.058932+00:00"
+    },
+    {
+      "seq": 197,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 97565,
+      "host_elapsed_s": 98.181,
+      "host_utc": "2026-11-24T14:15:34.061343+00:00"
+    },
+    {
+      "seq": 198,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 97586,
+      "host_elapsed_s": 98.1811,
+      "host_utc": "2026-11-24T14:15:34.061397+00:00"
+    },
+    {
+      "seq": 199,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 98555,
+      "host_elapsed_s": 99.1834,
+      "host_utc": "2026-11-24T14:15:35.063753+00:00"
+    },
+    {
+      "seq": 200,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 98575,
+      "host_elapsed_s": 99.1836,
+      "host_utc": "2026-11-24T14:15:35.063819+00:00"
+    },
+    {
+      "seq": 201,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 99557,
+      "host_elapsed_s": 100.1857,
+      "host_utc": "2026-11-24T14:15:36.066024+00:00"
+    },
+    {
+      "seq": 202,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 99578,
+      "host_elapsed_s": 100.1858,
+      "host_utc": "2026-11-24T14:15:36.066092+00:00"
+    },
+    {
+      "seq": 203,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 100559,
+      "host_elapsed_s": 101.1882,
+      "host_utc": "2026-11-24T14:15:37.068529+00:00"
+    },
+    {
+      "seq": 204,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 100579,
+      "host_elapsed_s": 101.1883,
+      "host_utc": "2026-11-24T14:15:37.068604+00:00"
+    },
+    {
+      "seq": 205,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 101561,
+      "host_elapsed_s": 102.1912,
+      "host_utc": "2026-11-24T14:15:38.071530+00:00"
+    },
+    {
+      "seq": 206,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 101582,
+      "host_elapsed_s": 102.1913,
+      "host_utc": "2026-11-24T14:15:38.071599+00:00"
+    },
+    {
+      "seq": 207,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 102564,
+      "host_elapsed_s": 103.1933,
+      "host_utc": "2026-11-24T14:15:39.073590+00:00"
+    },
+    {
+      "seq": 208,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 102585,
+      "host_elapsed_s": 103.1934,
+      "host_utc": "2026-11-24T14:15:39.073656+00:00"
+    },
+    {
+      "seq": 209,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 103554,
+      "host_elapsed_s": 104.1981,
+      "host_utc": "2026-11-24T14:15:40.078427+00:00"
+    },
+    {
+      "seq": 210,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 103574,
+      "host_elapsed_s": 104.1982,
+      "host_utc": "2026-11-24T14:15:40.078495+00:00"
+    },
+    {
+      "seq": 211,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 104556,
+      "host_elapsed_s": 105.2014,
+      "host_utc": "2026-11-24T14:15:41.081711+00:00"
+    },
+    {
+      "seq": 212,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 104576,
+      "host_elapsed_s": 105.2015,
+      "host_utc": "2026-11-24T14:15:41.081784+00:00"
+    },
+    {
+      "seq": 213,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 105558,
+      "host_elapsed_s": 106.2029,
+      "host_utc": "2026-11-24T14:15:42.083312+00:00"
+    },
+    {
+      "seq": 214,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 105578,
+      "host_elapsed_s": 106.2031,
+      "host_utc": "2026-11-24T14:15:42.083393+00:00"
+    },
+    {
+      "seq": 215,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 106560,
+      "host_elapsed_s": 107.2064,
+      "host_utc": "2026-11-24T14:15:43.086715+00:00"
+    },
+    {
+      "seq": 216,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 106581,
+      "host_elapsed_s": 107.2065,
+      "host_utc": "2026-11-24T14:15:43.086796+00:00"
+    },
+    {
+      "seq": 217,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 107563,
+      "host_elapsed_s": 108.208,
+      "host_utc": "2026-11-24T14:15:44.088306+00:00"
+    },
+    {
+      "seq": 218,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 107584,
+      "host_elapsed_s": 108.2102,
+      "host_utc": "2026-11-24T14:15:44.090560+00:00"
+    },
+    {
+      "seq": 219,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 108554,
+      "host_elapsed_s": 109.2116,
+      "host_utc": "2026-11-24T14:15:45.091967+00:00"
+    },
+    {
+      "seq": 220,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 108575,
+      "host_elapsed_s": 109.2118,
+      "host_utc": "2026-11-24T14:15:45.092049+00:00"
+    },
+    {
+      "seq": 221,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 109558,
+      "host_elapsed_s": 110.2133,
+      "host_utc": "2026-11-24T14:15:46.093666+00:00"
+    },
+    {
+      "seq": 222,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 109579,
+      "host_elapsed_s": 110.2135,
+      "host_utc": "2026-11-24T14:15:46.093744+00:00"
+    },
+    {
+      "seq": 223,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 110561,
+      "host_elapsed_s": 111.2169,
+      "host_utc": "2026-11-24T14:15:47.097264+00:00"
+    },
+    {
+      "seq": 224,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 110582,
+      "host_elapsed_s": 111.2171,
+      "host_utc": "2026-11-24T14:15:47.097332+00:00"
+    },
+    {
+      "seq": 225,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 111565,
+      "host_elapsed_s": 112.2204,
+      "host_utc": "2026-11-24T14:15:48.100769+00:00"
+    },
+    {
+      "seq": 226,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 111586,
+      "host_elapsed_s": 112.2206,
+      "host_utc": "2026-11-24T14:15:48.100852+00:00"
+    },
+    {
+      "seq": 227,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 112555,
+      "host_elapsed_s": 113.2229,
+      "host_utc": "2026-11-24T14:15:49.103242+00:00"
+    },
+    {
+      "seq": 228,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 112575,
+      "host_elapsed_s": 113.2231,
+      "host_utc": "2026-11-24T14:15:49.103326+00:00"
+    },
+    {
+      "seq": 229,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 113557,
+      "host_elapsed_s": 114.225,
+      "host_utc": "2026-11-24T14:15:50.105365+00:00"
+    },
+    {
+      "seq": 230,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 113577,
+      "host_elapsed_s": 114.2252,
+      "host_utc": "2026-11-24T14:15:50.105429+00:00"
+    },
+    {
+      "seq": 231,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 114560,
+      "host_elapsed_s": 115.2274,
+      "host_utc": "2026-11-24T14:15:51.107691+00:00"
+    },
+    {
+      "seq": 232,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 114581,
+      "host_elapsed_s": 115.2275,
+      "host_utc": "2026-11-24T14:15:51.107755+00:00"
+    },
+    {
+      "seq": 233,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 115563,
+      "host_elapsed_s": 116.2304,
+      "host_utc": "2026-11-24T14:15:52.110803+00:00"
+    },
+    {
+      "seq": 234,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 115584,
+      "host_elapsed_s": 116.2306,
+      "host_utc": "2026-11-24T14:15:52.110902+00:00"
+    },
+    {
+      "seq": 235,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 116554,
+      "host_elapsed_s": 117.2331,
+      "host_utc": "2026-11-24T14:15:53.113465+00:00"
+    },
+    {
+      "seq": 236,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 116574,
+      "host_elapsed_s": 117.2333,
+      "host_utc": "2026-11-24T14:15:53.113602+00:00"
+    },
+    {
+      "seq": 237,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 117556,
+      "host_elapsed_s": 118.2371,
+      "host_utc": "2026-11-24T14:15:54.117386+00:00"
+    },
+    {
+      "seq": 238,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 117577,
+      "host_elapsed_s": 118.2372,
+      "host_utc": "2026-11-24T14:15:54.117448+00:00"
+    },
+    {
+      "seq": 239,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 118560,
+      "host_elapsed_s": 119.2406,
+      "host_utc": "2026-11-24T14:15:55.120895+00:00"
+    },
+    {
+      "seq": 240,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 118581,
+      "host_elapsed_s": 119.2407,
+      "host_utc": "2026-11-24T14:15:55.120961+00:00"
+    },
+    {
+      "seq": 241,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 119564,
+      "host_elapsed_s": 120.2422,
+      "host_utc": "2026-11-24T14:15:56.122576+00:00"
+    },
+    {
+      "seq": 242,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 119585,
+      "host_elapsed_s": 120.2424,
+      "host_utc": "2026-11-24T14:15:56.122742+00:00"
+    },
+    {
+      "seq": 243,
+      "type": "sustained_sample",
+      "tag": "sustained_sample",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 120554,
+      "host_elapsed_s": 121.2453,
+      "host_utc": "2026-11-24T14:15:57.125662+00:00"
+    },
+    {
+      "seq": 244,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 120575,
+      "host_elapsed_s": 121.2455,
+      "host_utc": "2026-11-24T14:15:57.125725+00:00"
+    },
+    {
+      "seq": 245,
+      "type": "bench_result",
+      "tag": "sustained",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 120597,
+      "host_elapsed_s": 121.2455,
+      "host_utc": "2026-11-24T14:15:57.125755+00:00"
+    },
+    {
+      "seq": 246,
+      "type": "run_complete",
+      "tag": "run_complete",
+      "boot_id": "1cd69e29a6772b51",
+      "run_id": "1cd69e29a6772b51-sustained-1",
+      "device_ts_ms": 120605,
+      "host_elapsed_s": 121.2455,
+      "host_utc": "2026-11-24T14:15:57.125776+00:00"
+    }
+  ]
+}

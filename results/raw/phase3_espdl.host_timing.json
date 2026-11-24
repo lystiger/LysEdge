@@ -1,0 +1,74 @@
+{
+  "raw_file": "phase3_espdl.jsonl",
+  "port": "/dev/ttyACM0",
+  "command": "tinyml",
+  "utc_start": "2026-11-24T14:12:14.657011+00:00",
+  "utc_end": "2026-11-24T14:12:16.772747+00:00",
+  "command_sent_offset_s": 0.4082,
+  "host_elapsed_s": 2.1157,
+  "completed": true,
+  "accepted_frames": 6,
+  "errors": 0,
+  "frames": [
+    {
+      "seq": 1,
+      "type": "boot",
+      "tag": "boot",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-r0",
+      "device_ts_ms": 1003,
+      "host_elapsed_s": 1.6568,
+      "host_utc": "2026-11-24T14:12:16.313867+00:00"
+    },
+    {
+      "seq": 2,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-espdl-1",
+      "device_ts_ms": 1008,
+      "host_elapsed_s": 1.6569,
+      "host_utc": "2026-11-24T14:12:16.313943+00:00"
+    },
+    {
+      "seq": 3,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-espdl-1",
+      "device_ts_ms": 1183,
+      "host_elapsed_s": 1.8627,
+      "host_utc": "2026-11-24T14:12:16.519853+00:00"
+    },
+    {
+      "seq": 4,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-espdl-1",
+      "device_ts_ms": 1376,
+      "host_elapsed_s": 1.8629,
+      "host_utc": "2026-11-24T14:12:16.519961+00:00"
+    },
+    {
+      "seq": 5,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-espdl-1",
+      "device_ts_ms": 1416,
+      "host_elapsed_s": 2.1135,
+      "host_utc": "2026-11-24T14:12:16.770698+00:00"
+    },
+    {
+      "seq": 6,
+      "type": "run_complete",
+      "tag": "run_complete",
+      "boot_id": "607ba879941e8381",
+      "run_id": "607ba879941e8381-espdl-1",
+      "device_ts_ms": 1422,
+      "host_elapsed_s": 2.1137,
+      "host_utc": "2026-11-24T14:12:16.770761+00:00"
+    }
+  ]
+}

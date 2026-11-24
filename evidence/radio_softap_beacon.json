@@ -1,9 +1,9 @@
 {
-  "ts_utc": "2026-11-24T11:39:35Z",
-  "method": "nmcli dev wifi list --rescan yes (driver-triggered active scan, non-disruptive)",
-  "observed": true,
-  "matches": [
-    "10\\:20\\:BA\\:44\\:A0\\:ED:LysEdge-S3-Bench:6:2437 MHz:92"
-  ],
-  "redacted_other_aps_count": 17
+  "captured_utc": "2026-11-24T14:05:54.544955+00:00",
+  "method": "nmcli_driver_triggered_scan_plus_iw_scan_dump_no_disconnect",
+  "ssid": "LysEdge-S3-Bench",
+  "bssid": "10:20:ba:44:a0:ed",
+  "freq_mhz": 2437,
+  "channel": 6,
+  "rssi_dbm": -35.0
 }

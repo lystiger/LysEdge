@@ -1,0 +1,26 @@
+{
+  "code_commit": "9f3c67ad9cdc6d4d0941a623974701d766b3413b",
+  "project_ver": "9f3c67ad9cdc",
+  "binaries": {
+    "bench": {
+      "path": "firmware/bench/build/lysedge_bench.bin",
+      "size_bytes": 988800,
+      "sha256": "e2fbd2bd9d72c966a3e01d71f172671cbf4b1e27f7d612b06fb666d120988d18"
+    },
+    "tinyml_tflm_espnn": {
+      "path": "firmware/tinyml_tflm/build_espnn/lysedge_tinyml_tflm.bin",
+      "size_bytes": 363120,
+      "sha256": "cd9530a3fa5fa003e680ae16c31928363d372ba9de5ef95a9d655a3e123cefd4"
+    },
+    "tinyml_tflm_ref": {
+      "path": "firmware/tinyml_tflm/build_ref/lysedge_tinyml_tflm.bin",
+      "size_bytes": 321728,
+      "sha256": "b540d4d3eb1b3d525ccb2f60908b99cf01f4cf72f7db8f96c0b546e556068502"
+    },
+    "tinyml_espdl": {
+      "path": "firmware/tinyml_espdl/build/lysedge_tinyml_espdl.bin",
+      "size_bytes": 685136,
+      "sha256": "9a3069e2478268a4a54ebbe7a4e74713b1efdfc6147777fd1d5a6c4de2439ba1"
+    }
+  }
+}

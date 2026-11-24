@@ -1,0 +1,81 @@
+{
+  "nvs_offset": "0x009000",
+  "nvs_size_bytes": 20480,
+  "sha256": {
+    "orig": "01cc924a2d325cb40ddc6b76ef746d6153577bc40fd2fc8861ecc76f333cec0d",
+    "post_flash": "738c2abb7031d823b5fc4137d735def9310833d64d68019ebde3cdfd5c6b838a",
+    "post_runtime": "738c2abb7031d823b5fc4137d735def9310833d64d68019ebde3cdfd5c6b838a"
+  },
+  "post_flash_byte_identical_to_orig": false,
+  "post_flash_byte_identical_to_post_runtime": true,
+  "post_runtime_byte_identical_to_orig": false,
+  "orig_namespaces": [
+    "misc",
+    "nvs.net80211",
+    "phy"
+  ],
+  "post_runtime_namespaces": [
+    "misc",
+    "nvs.net80211",
+    "phy"
+  ],
+  "phy_calibration_keys": {
+    "cal_data": {
+      "orig": {
+        "type": "blob_v2",
+        "declared_size": 1904,
+        "chunk_count": 1,
+        "chunk_start": 0,
+        "size_bytes": 1904,
+        "sha256": "7809d4343124a587664e56801d4140c0b3d621924424ed5a24918a7265301402"
+      },
+      "post_runtime": {
+        "type": "blob_v2",
+        "declared_size": 1904,
+        "chunk_count": 1,
+        "chunk_start": 128,
+        "size_bytes": 1904,
+        "sha256": "ccb7d05b92c8eda04a9355bcbb3071f389ef43fb87411d8d15d8dc9b00872999"
+      },
+      "preserved": false
+    },
+    "cal_mac": {
+      "orig": {
+        "type": "blob_v2",
+        "declared_size": 6,
+        "chunk_count": 1,
+        "chunk_start": 0,
+        "size_bytes": 6,
+        "sha256": "405ba8ae457f078c0afb72d6295cf6b406fa050eecb91176cfb19f6a5481cd29"
+      },
+      "post_runtime": {
+        "type": "blob_v2",
+        "declared_size": 6,
+        "chunk_count": 1,
+        "chunk_start": 0,
+        "size_bytes": 6,
+        "sha256": "405ba8ae457f078c0afb72d6295cf6b406fa050eecb91176cfb19f6a5481cd29"
+      },
+      "preserved": true
+    },
+    "cal_version": {
+      "orig": {
+        "type": "u32",
+        "size_bytes": 8,
+        "sha256": "fe8a5229cbb375ade3946338664e643c6332e0d30c94a23bf555a353d3786619",
+        "value_u32": 711
+      },
+      "post_runtime": {
+        "type": "u32",
+        "size_bytes": 8,
+        "sha256": "fe8a5229cbb375ade3946338664e643c6332e0d30c94a23bf555a353d3786619",
+        "value_u32": 711
+      },
+      "preserved": true
+    }
+  },
+  "cal_mac_preserved": true,
+  "cal_version_preserved": true,
+  "all_orig_phy_keys_preserved": false,
+  "note": "Flashing never writes to [0x9000, 0xe000) (verified by sector preflight and post_flash==post_runtime byte equality). cal_mac and cal_version (711) match Phase 0 backup byte-for-byte; phy/cal_data (1904 B) was refreshed once by ESP-IDF v5.5.3 esp_phy_load_cal_data_from_nvs() on initial Wi-Fi bringup (migrating from pre-project Arduino SDK) and remained byte-identical across all subsequent flashes and runtime runs."
+}

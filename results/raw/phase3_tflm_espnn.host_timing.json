@@ -1,0 +1,114 @@
+{
+  "raw_file": "phase3_tflm_espnn.jsonl",
+  "port": "/dev/ttyACM0",
+  "command": "tinyml",
+  "utc_start": "2026-11-24T14:11:55.616088+00:00",
+  "utc_end": "2026-11-24T14:11:57.951361+00:00",
+  "command_sent_offset_s": 0.4069,
+  "host_elapsed_s": 2.3353,
+  "completed": true,
+  "accepted_frames": 10,
+  "errors": 0,
+  "frames": [
+    {
+      "seq": 1,
+      "type": "boot",
+      "tag": "boot",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-r0",
+      "device_ts_ms": 1003,
+      "host_elapsed_s": 1.4086,
+      "host_utc": "2026-11-24T14:11:57.024823+00:00"
+    },
+    {
+      "seq": 2,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1008,
+      "host_elapsed_s": 1.6598,
+      "host_utc": "2026-11-24T14:11:57.276032+00:00"
+    },
+    {
+      "seq": 3,
+      "type": "tinyml_result",
+      "tag": "esp_nn_direct_conv2d_3x3",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1317,
+      "host_elapsed_s": 1.8325,
+      "host_utc": "2026-11-24T14:11:57.448709+00:00"
+    },
+    {
+      "seq": 4,
+      "type": "tinyml_result",
+      "tag": "esp_nn_direct_dwconv2d_3x3",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1367,
+      "host_elapsed_s": 1.8326,
+      "host_utc": "2026-11-24T14:11:57.448772+00:00"
+    },
+    {
+      "seq": 5,
+      "type": "tinyml_result",
+      "tag": "esp_nn_direct_pwconv1x1",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1423,
+      "host_elapsed_s": 2.0835,
+      "host_utc": "2026-11-24T14:11:57.699696+00:00"
+    },
+    {
+      "seq": 6,
+      "type": "tinyml_result",
+      "tag": "esp_nn_direct_fc",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1444,
+      "host_elapsed_s": 2.0836,
+      "host_utc": "2026-11-24T14:11:57.699769+00:00"
+    },
+    {
+      "seq": 7,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1584,
+      "host_elapsed_s": 2.0837,
+      "host_utc": "2026-11-24T14:11:57.699829+00:00"
+    },
+    {
+      "seq": 8,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1737,
+      "host_elapsed_s": 2.334,
+      "host_utc": "2026-11-24T14:11:57.950256+00:00"
+    },
+    {
+      "seq": 9,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1767,
+      "host_elapsed_s": 2.3342,
+      "host_utc": "2026-11-24T14:11:57.950325+00:00"
+    },
+    {
+      "seq": 10,
+      "type": "run_complete",
+      "tag": "run_complete",
+      "boot_id": "719ccbb3923049db",
+      "run_id": "719ccbb3923049db-tinyml-1",
+      "device_ts_ms": 1773,
+      "host_elapsed_s": 2.3342,
+      "host_utc": "2026-11-24T14:11:57.950359+00:00"
+    }
+  ]
+}

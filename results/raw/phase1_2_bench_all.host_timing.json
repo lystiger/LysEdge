@@ -1,0 +1,504 @@
+{
+  "raw_file": "phase1_2_bench_all.jsonl",
+  "port": "/dev/ttyACM0",
+  "command": "bench all",
+  "utc_start": "2026-11-24T14:16:18.248203+00:00",
+  "utc_end": "2026-11-24T14:17:41.858634+00:00",
+  "command_sent_offset_s": 0.4071,
+  "host_elapsed_s": 83.6104,
+  "completed": true,
+  "accepted_frames": 49,
+  "errors": 0,
+  "frames": [
+    {
+      "seq": 1,
+      "type": "boot",
+      "tag": "boot",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-r0",
+      "device_ts_ms": 504,
+      "host_elapsed_s": 1.1587,
+      "host_utc": "2026-11-24T14:16:19.407006+00:00"
+    },
+    {
+      "seq": 2,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-r0",
+      "device_ts_ms": 510,
+      "host_elapsed_s": 1.1588,
+      "host_utc": "2026-11-24T14:16:19.407104+00:00"
+    },
+    {
+      "seq": 3,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-r0",
+      "device_ts_ms": 528,
+      "host_elapsed_s": 1.1589,
+      "host_utc": "2026-11-24T14:16:19.407143+00:00"
+    },
+    {
+      "seq": 4,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 535,
+      "host_elapsed_s": 1.1589,
+      "host_utc": "2026-11-24T14:16:19.407187+00:00"
+    },
+    {
+      "seq": 5,
+      "type": "psram_test",
+      "tag": "psram_test",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 1718,
+      "host_elapsed_s": 2.4113,
+      "host_utc": "2026-11-24T14:16:20.659655+00:00"
+    },
+    {
+      "seq": 6,
+      "type": "bench_result",
+      "tag": "coremark",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 12942,
+      "host_elapsed_s": 13.6819,
+      "host_utc": "2026-11-24T14:16:31.930236+00:00"
+    },
+    {
+      "seq": 7,
+      "type": "bench_result",
+      "tag": "coremark",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 26979,
+      "host_elapsed_s": 27.5435,
+      "host_utc": "2026-11-24T14:16:45.791761+00:00"
+    },
+    {
+      "seq": 8,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 26998,
+      "host_elapsed_s": 27.5436,
+      "host_utc": "2026-11-24T14:16:45.791829+00:00"
+    },
+    {
+      "seq": 9,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 27036,
+      "host_elapsed_s": 27.7939,
+      "host_utc": "2026-11-24T14:16:46.042227+00:00"
+    },
+    {
+      "seq": 10,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 27085,
+      "host_elapsed_s": 27.7941,
+      "host_utc": "2026-11-24T14:16:46.042309+00:00"
+    },
+    {
+      "seq": 11,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 27578,
+      "host_elapsed_s": 28.2949,
+      "host_utc": "2026-11-24T14:16:46.543268+00:00"
+    },
+    {
+      "seq": 12,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 29456,
+      "host_elapsed_s": 30.0495,
+      "host_utc": "2026-11-24T14:16:48.297781+00:00"
+    },
+    {
+      "seq": 13,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 36882,
+      "host_elapsed_s": 37.5678,
+      "host_utc": "2026-11-24T14:16:55.816084+00:00"
+    },
+    {
+      "seq": 14,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 36913,
+      "host_elapsed_s": 37.5679,
+      "host_utc": "2026-11-24T14:16:55.816162+00:00"
+    },
+    {
+      "seq": 15,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 37231,
+      "host_elapsed_s": 37.8196,
+      "host_utc": "2026-11-24T14:16:56.067917+00:00"
+    },
+    {
+      "seq": 16,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 38426,
+      "host_elapsed_s": 39.0734,
+      "host_utc": "2026-11-24T14:16:57.321779+00:00"
+    },
+    {
+      "seq": 17,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 40794,
+      "host_elapsed_s": 41.3309,
+      "host_utc": "2026-11-24T14:16:59.579240+00:00"
+    },
+    {
+      "seq": 18,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 40864,
+      "host_elapsed_s": 41.4464,
+      "host_utc": "2026-11-24T14:16:59.694707+00:00"
+    },
+    {
+      "seq": 19,
+      "type": "bench_result",
+      "tag": "mem_bandwidth",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 40911,
+      "host_elapsed_s": 41.4465,
+      "host_utc": "2026-11-24T14:16:59.694770+00:00"
+    },
+    {
+      "seq": 20,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 40938,
+      "host_elapsed_s": 41.5148,
+      "host_utc": "2026-11-24T14:16:59.763083+00:00"
+    },
+    {
+      "seq": 21,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 40975,
+      "host_elapsed_s": 41.5149,
+      "host_utc": "2026-11-24T14:16:59.763174+00:00"
+    },
+    {
+      "seq": 22,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41013,
+      "host_elapsed_s": 41.5834,
+      "host_utc": "2026-11-24T14:16:59.831703+00:00"
+    },
+    {
+      "seq": 23,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41050,
+      "host_elapsed_s": 41.5835,
+      "host_utc": "2026-11-24T14:16:59.831778+00:00"
+    },
+    {
+      "seq": 24,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41088,
+      "host_elapsed_s": 41.6414,
+      "host_utc": "2026-11-24T14:16:59.889725+00:00"
+    },
+    {
+      "seq": 25,
+      "type": "bench_result",
+      "tag": "alloc_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41125,
+      "host_elapsed_s": 41.8918,
+      "host_utc": "2026-11-24T14:17:00.140175+00:00"
+    },
+    {
+      "seq": 26,
+      "type": "bench_result",
+      "tag": "alloc_fragmentation",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41154,
+      "host_elapsed_s": 41.892,
+      "host_utc": "2026-11-24T14:17:00.140242+00:00"
+    },
+    {
+      "seq": 27,
+      "type": "bench_result",
+      "tag": "alloc_fragmentation",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41164,
+      "host_elapsed_s": 41.892,
+      "host_utc": "2026-11-24T14:17:00.140273+00:00"
+    },
+    {
+      "seq": 28,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41274,
+      "host_elapsed_s": 41.8921,
+      "host_utc": "2026-11-24T14:17:00.140315+00:00"
+    },
+    {
+      "seq": 29,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 41699,
+      "host_elapsed_s": 42.393,
+      "host_utc": "2026-11-24T14:17:00.641290+00:00"
+    },
+    {
+      "seq": 30,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 44529,
+      "host_elapsed_s": 45.1508,
+      "host_utc": "2026-11-24T14:17:03.399128+00:00"
+    },
+    {
+      "seq": 31,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 49775,
+      "host_elapsed_s": 50.4155,
+      "host_utc": "2026-11-24T14:17:08.663803+00:00"
+    },
+    {
+      "seq": 32,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 49897,
+      "host_elapsed_s": 50.4156,
+      "host_utc": "2026-11-24T14:17:08.663867+00:00"
+    },
+    {
+      "seq": 33,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 50017,
+      "host_elapsed_s": 50.666,
+      "host_utc": "2026-11-24T14:17:08.914308+00:00"
+    },
+    {
+      "seq": 34,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 50406,
+      "host_elapsed_s": 50.9163,
+      "host_utc": "2026-11-24T14:17:09.164590+00:00"
+    },
+    {
+      "seq": 35,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 52963,
+      "host_elapsed_s": 53.6746,
+      "host_utc": "2026-11-24T14:17:11.922999+00:00"
+    },
+    {
+      "seq": 36,
+      "type": "bench_result",
+      "tag": "gemm",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 55532,
+      "host_elapsed_s": 56.1817,
+      "host_utc": "2026-11-24T14:17:14.430079+00:00"
+    },
+    {
+      "seq": 37,
+      "type": "bench_result",
+      "tag": "rtos_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 57611,
+      "host_elapsed_s": 58.4049,
+      "host_utc": "2026-11-24T14:17:16.653288+00:00"
+    },
+    {
+      "seq": 38,
+      "type": "bench_result",
+      "tag": "rtos_latency",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 59860,
+      "host_elapsed_s": 60.6548,
+      "host_utc": "2026-11-24T14:17:18.903185+00:00"
+    },
+    {
+      "seq": 39,
+      "type": "tinyml_result",
+      "tag": "mini_transformer_int8",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 60454,
+      "host_elapsed_s": 61.297,
+      "host_utc": "2026-11-24T14:17:19.545452+00:00"
+    },
+    {
+      "seq": 40,
+      "type": "tinyml_scaling",
+      "tag": "mini_transformer_scaling_study",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 60575,
+      "host_elapsed_s": 61.2973,
+      "host_utc": "2026-11-24T14:17:19.545527+00:00"
+    },
+    {
+      "seq": 41,
+      "type": "bench_result",
+      "tag": "wifi_softap",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 60629,
+      "host_elapsed_s": 61.2973,
+      "host_utc": "2026-11-24T14:17:19.545573+00:00"
+    },
+    {
+      "seq": 42,
+      "type": "bench_result",
+      "tag": "wifi_sta_scan",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 75884,
+      "host_elapsed_s": 76.5893,
+      "host_utc": "2026-11-24T14:17:34.837605+00:00"
+    },
+    {
+      "seq": 43,
+      "type": "bench_result",
+      "tag": "wifi_lwip_loopback",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 76024,
+      "host_elapsed_s": 76.5894,
+      "host_utc": "2026-11-24T14:17:34.837668+00:00"
+    },
+    {
+      "seq": 44,
+      "type": "bench_result",
+      "tag": "wifi_lwip_loopback",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 76060,
+      "host_elapsed_s": 76.5895,
+      "host_utc": "2026-11-24T14:17:34.837711+00:00"
+    },
+    {
+      "seq": 45,
+      "type": "bench_result",
+      "tag": "wifi_ota_throughput",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 82076,
+      "host_elapsed_s": 82.6043,
+      "host_utc": "2026-11-24T14:17:40.852593+00:00"
+    },
+    {
+      "seq": 46,
+      "type": "bench_result",
+      "tag": "ble_nimble",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 82898,
+      "host_elapsed_s": 83.6077,
+      "host_utc": "2026-11-24T14:17:41.856035+00:00"
+    },
+    {
+      "seq": 47,
+      "type": "bench_result",
+      "tag": "ble_ota_gatt_throughput",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 82937,
+      "host_elapsed_s": 83.6079,
+      "host_utc": "2026-11-24T14:17:41.856097+00:00"
+    },
+    {
+      "seq": 48,
+      "type": "run_complete",
+      "tag": "run_complete",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 82941,
+      "host_elapsed_s": 83.6079,
+      "host_utc": "2026-11-24T14:17:41.856125+00:00"
+    },
+    {
+      "seq": 49,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "e54b7dd5bd5572ea",
+      "run_id": "e54b7dd5bd5572ea-all-1",
+      "device_ts_ms": 82979,
+      "host_elapsed_s": 83.6079,
+      "host_utc": "2026-11-24T14:17:41.856152+00:00"
+    }
+  ]
+}

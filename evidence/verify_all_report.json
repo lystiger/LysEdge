@@ -1,0 +1,113 @@
+{
+  "checks": {
+    "negative_controls": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase0_backup": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "sha256": "971f83537c45d7fdd34eb9b05d388171f4647ff19a1075595246a933bfc05bd1"
+      }
+    },
+    "static_safety_and_repro": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "jsonl_framing_crc": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "phase1_2_bench_all.jsonl": 49,
+        "phase2_sustained_120s.jsonl": 246,
+        "phase3_espdl.jsonl": 6,
+        "phase3_tflm_espnn.jsonl": 10,
+        "phase3_tflm_ref.jsonl": 6
+      }
+    },
+    "phase1_hw_psram": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase2_coremark": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "1-core": 579.865,
+        "2-core": 933.483
+      }
+    },
+    "phase2_memory_bw": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "rows": 12
+      }
+    },
+    "phase2_alloc_frag": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase2_gemm": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "rows": 9
+      }
+    },
+    "phase2_rtos": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase2_radio": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase2_sustained": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    },
+    "phase3_tinyml_cnn_oracle": {
+      "pass": true,
+      "errors": [],
+      "detail": {
+        "espnn_direct_layers": 4,
+        "tflm_variants": [
+          "ansi_c_reference_psram",
+          "ansi_c_reference_sram",
+          "esp_nn_s3_pie_simd_psram",
+          "esp_nn_s3_pie_simd_sram"
+        ],
+        "espdl_variants": [
+          "symm_pow2_pie_s3_psram",
+          "symm_pow2_pie_s3_sram"
+        ],
+        "espdl_oracle_diffs": {
+          "symm_pow2_pie_s3_sram": {
+            "pow2_ref_max_lsb": 0,
+            "tflm_oracle_max_lsb": 3
+          },
+          "symm_pow2_pie_s3_psram": {
+            "pow2_ref_max_lsb": 0,
+            "tflm_oracle_max_lsb": 3
+          }
+        }
+      }
+    },
+    "phase3_transformer_oracle": {
+      "pass": true,
+      "errors": [],
+      "detail": null
+    }
+  },
+  "errors": [],
+  "overall_pass": true
+}

@@ -1,0 +1,74 @@
+{
+  "raw_file": "phase3_tflm_ref.jsonl",
+  "port": "/dev/ttyACM0",
+  "command": "tinyml",
+  "utc_start": "2026-11-24T14:12:04.073933+00:00",
+  "utc_end": "2026-11-24T14:12:06.237617+00:00",
+  "command_sent_offset_s": 0.4066,
+  "host_elapsed_s": 2.1637,
+  "completed": true,
+  "accepted_frames": 6,
+  "errors": 0,
+  "frames": [
+    {
+      "seq": 1,
+      "type": "boot",
+      "tag": "boot",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-r0",
+      "device_ts_ms": 1003,
+      "host_elapsed_s": 1.4091,
+      "host_utc": "2026-11-24T14:12:05.483096+00:00"
+    },
+    {
+      "seq": 2,
+      "type": "hw_info",
+      "tag": "hw_info",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-tinyml-1",
+      "device_ts_ms": 1008,
+      "host_elapsed_s": 1.6603,
+      "host_utc": "2026-11-24T14:12:05.734375+00:00"
+    },
+    {
+      "seq": 3,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-tinyml-1",
+      "device_ts_ms": 1308,
+      "host_elapsed_s": 1.9109,
+      "host_utc": "2026-11-24T14:12:05.984999+00:00"
+    },
+    {
+      "seq": 4,
+      "type": "tinyml_result",
+      "tag": "lysedge_cnn_v1",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-tinyml-1",
+      "device_ts_ms": 1619,
+      "host_elapsed_s": 2.1614,
+      "host_utc": "2026-11-24T14:12:06.235456+00:00"
+    },
+    {
+      "seq": 5,
+      "type": "telemetry",
+      "tag": "telemetry",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-tinyml-1",
+      "device_ts_ms": 1649,
+      "host_elapsed_s": 2.1616,
+      "host_utc": "2026-11-24T14:12:06.235531+00:00"
+    },
+    {
+      "seq": 6,
+      "type": "run_complete",
+      "tag": "run_complete",
+      "boot_id": "9c0eaad86ef2204a",
+      "run_id": "9c0eaad86ef2204a-tinyml-1",
+      "device_ts_ms": 1655,
+      "host_elapsed_s": 2.1616,
+      "host_utc": "2026-11-24T14:12:06.235569+00:00"
+    }
+  ]
+}
