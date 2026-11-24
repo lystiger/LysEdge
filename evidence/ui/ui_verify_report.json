@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:39767/",
+  "socket_listeners": [
+    "LISTEN 0      5                                   127.0.0.1:39767      0.0.0.0:*"
+  ],
+  "contrast_ratios_on_101418": {
+    "primary_D6DEE7": 13.62,
+    "label_94A3B8": 7.21,
+    "mint_69C7B0": 9.16
+  },
+  "screenshots": {
+    "desktop_1440": "/home/lystiger/Projects/products/LysEdge/evidence/ui/dashboard_1440.png",
+    "phone_375": "/home/lystiger/Projects/products/LysEdge/evidence/ui/dashboard_375.png"
+  },
+  "layout_overflow_checks": {
+    "1440px": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "innerWidth": 1440,
+      "title": "LYSEDGE / S3",
+      "ledClass": "status-led led-offline"
+    },
+    "375px": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "innerWidth": 375,
+      "title": "LYSEDGE / S3",
+      "ledClass": "status-led led-offline"
+    }
+  },
+  "dom_assertions": {
+    "bezel_title": true,
+    "archive_led_offline": true,
+    "unproven_badge_present": true,
+    "measured_badge_present": true,
+    "coremark_rendered": true
+  }
+}

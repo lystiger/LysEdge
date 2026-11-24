@@ -1,0 +1,9 @@
+{
+  "ts_utc": "2026-11-24T11:39:35Z",
+  "method": "nmcli dev wifi list --rescan yes (driver-triggered active scan, non-disruptive)",
+  "observed": true,
+  "matches": [
+    "10\\:20\\:BA\\:44\\:A0\\:ED:LysEdge-S3-Bench:6:2437 MHz:92"
+  ],
+  "redacted_other_aps_count": 17
+}

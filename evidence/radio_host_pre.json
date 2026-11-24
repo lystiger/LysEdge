@@ -1,0 +1,32 @@
+{
+  "ts_utc": "2026-11-24T11:38:19Z",
+  "default_route": "default via 192.168.0.1 dev wlp2s0 proto dhcp src 192.168.0.7 metric 600",
+  "wlp2s0_conn": [
+    "wlp2s0:connected:<HOST_UPLINK_REDACTED:sha256=1fd9589802818433>",
+    "tailscale0:connected (externally):tailscale0",
+    "docker0:connected (externally):docker0",
+    "lo:connected (externally):lo",
+    "br-366e349dd197:connected (externally):br-366e349dd197",
+    "br-38ca3b7c44c7:connected (externally):br-38ca3b7c44c7",
+    "br-3a5ec9a179c8:connected (externally):br-3a5ec9a179c8",
+    "br-46ea6d549cd4:connected (externally):br-46ea6d549cd4",
+    "br-4dd8b536c5c7:connected (externally):br-4dd8b536c5c7",
+    "br-5402d0b66048:connected (externally):br-5402d0b66048",
+    "br-6aa9ad786728:connected (externally):br-6aa9ad786728",
+    "br-78c36439ca28:connected (externally):br-78c36439ca28",
+    "br-79047ffd362f:connected (externally):br-79047ffd362f",
+    "br-896565f3f8ed:connected (externally):br-896565f3f8ed",
+    "br-a330f2fb247d:connected (externally):br-a330f2fb247d",
+    "br-a59f81c5c426:connected (externally):br-a59f81c5c426",
+    "br-ae9d9908f108:connected (externally):br-ae9d9908f108",
+    "br-c512a439f279:connected (externally):br-c512a439f279",
+    "br-c62cb66a4a04:connected (externally):br-c62cb66a4a04",
+    "br-cf31bc3cc087:connected (externally):br-cf31bc3cc087",
+    "br-e35a27775a2a:connected (externally):br-e35a27775a2a",
+    "br-f95460dcaad2:connected (externally):br-f95460dcaad2",
+    "p2p-dev-wlp2s0:disconnected:"
+  ],
+  "rfkill": "0: ideapad_wlan: Wireless LAN\n\tSoft blocked: no\n\tHard blocked: no\n1: ideapad_bluetooth: Bluetooth\n\tSoft blocked: yes\n\tHard blocked: no\n2: hci0: Bluetooth\n\tSoft blocked: yes\n\tHard blocked: no\n3: phy0: Wireless LAN\n\tSoft blocked: no\n\tHard blocked: no",
+  "host_uplink_ssid_redacted": true,
+  "host_uplink_ssid_sha256_prefix": "1fd9589802818433"
+}
